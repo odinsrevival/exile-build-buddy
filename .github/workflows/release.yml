@@ -1,13 +1,12 @@
-# Tests every push. On a version tag (v1.2.0) it also builds Exile-Build-Buddy.exe on Windows and
-# publishes it, with its SHA-256, as a GitHub release: that's what the buddy's "Update and restart"
-# downloads. To release: add a "## v1.2.0" section to CHANGELOG.md, set VERSION in
-# python/buddy_version.py, commit, then: git tag v1.2.0 && git push origin main v1.2.0
+# Tests every push. On main it also builds Exile-Build-Buddy.exe on Windows, and when the version in
+# python/buddy_version.py has no release yet, it publishes one (tag vX.Y.Z, the .exe and its SHA-256):
+# that's what the buddy's "Update and restart" downloads. To release: add a "## vX.Y.Z" section to
+# CHANGELOG.md, set VERSION in python/buddy_version.py, commit and push to main.
 name: Build and release
 
 on:
   push:
     branches: [main]
-    tags: ["v*"]
   pull_request:
   workflow_dispatch:
 
@@ -33,9 +32,19 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - name: Put the tag's version in the program
-        if: startsWith(github.ref, 'refs/tags/v')
-        run: python tools/stamp_version.py "${{ github.ref_name }}"
+      - name: Version, and whether it's released yet
+        id: version
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=$(python -c "import re; print(re.search(r'VERSION = \"([^\"]+)\"', open('python/buddy_version.py').read()).group(1))")
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          if gh release view "v$v" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "new=false" >> "$GITHUB_OUTPUT"; echo "v$v is already released"
+          else
+            echo "new=true" >> "$GITHUB_OUTPUT"; echo "v$v is new"
+          fi
       - name: Build Exile-Build-Buddy.exe
         working-directory: python
         run: |
@@ -54,10 +63,11 @@ jobs:
           name: Exile-Build-Buddy
           path: python/dist/Exile-Build-Buddy.exe*
       - name: Publish the release
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: steps.version.outputs.new == 'true' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: v${{ steps.version.outputs.version }}
         run: |
-          python tools/release_notes.py "$GITHUB_REF_NAME" > notes.md
-          gh release create "$GITHUB_REF_NAME" python/dist/Exile-Build-Buddy.exe python/dist/Exile-Build-Buddy.exe.sha256 --title "Exile Build Buddy $GITHUB_REF_NAME" --notes-file notes.md
+          python tools/release_notes.py "$TAG" > notes.md
+          gh release create "$TAG" python/dist/Exile-Build-Buddy.exe python/dist/Exile-Build-Buddy.exe.sha256 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Exile Build Buddy $TAG" --notes-file notes.md

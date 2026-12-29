@@ -48,5 +48,5 @@ Not affiliated with or endorsed by Grinding Gear Games. Path of Exile is a trade
 
 - **Run from source:** `python python/exile_buddy.pyw` (Python 3 with tkinter). Run this way, saves stay in `buddy_saves/`.
 - **Tests:** `python tests/run_all.py`. A few tests use guides' build exports, which aren't in the repository. Those tests stop at that point and say so.
-- **Release:** add a `## vX.Y.Z` section to [CHANGELOG.md](CHANGELOG.md), set `VERSION` in `python/buddy_version.py`, commit, then `git tag vX.Y.Z` and `git push origin main vX.Y.Z`. GitHub Actions tests it, builds the .exe on Windows and publishes the release that the buddy updates from.
+- **Release:** add a `## vX.Y.Z` section to [CHANGELOG.md](CHANGELOG.md), set `VERSION` in `python/buddy_version.py`, commit and push to `main`. GitHub Actions tests it, builds the .exe on Windows and, since that version has no release yet, publishes release vX.Y.Z, which is what the buddy updates from.
 - **Name tables:** after a patch, run `python tools/make_tables.py <PathOfBuilding-PoE2 checkout>` to remake `python/game_names.txt`.

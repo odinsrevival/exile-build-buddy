@@ -1,3 +1,3 @@
-"""The buddy's version. GitHub's build writes the release tag here (v1.2.0 -> "1.2.0") before it
-makes the .exe, so the .exe always knows which release it is."""
+"""The buddy's version. Raising it and pushing to main makes GitHub build the .exe and publish it as
+release vX.Y.Z, which is what the buddy's "Update and restart" offers."""
 VERSION = "1.0.0"
