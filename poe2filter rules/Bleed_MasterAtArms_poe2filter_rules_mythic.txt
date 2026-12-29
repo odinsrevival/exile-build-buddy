@@ -1,0 +1,367 @@
+#=====================================================================
+# EXPLOSIVE BLEED MASTER AT ARMS (p4wnyhof) - rules for poe2filter.com
+# Paste into: Custom Rules tab > Free-text Rules > "Insert At Top"
+# Build: mobalytics.gg/poe-2/profile/p4wnyhof/builds/
+#        1-0-explosive-bleed-master-at-arms-duelist
+# Gear read from the author's character on poe.ninja (Week 1 snapshot)
+# Item names checked for PoE2 1.0 (20 Dec 2026)
+# Mythic colours (FilterBlade's Mythic style):
+#   ORANGE = best gear for this build (beam + sound)
+#   PURPLE = good gear for this build (short beam)
+#   BLUE   = okay gear for this build
+#   CYAN   = uniques, runes, gems and other items it wants;
+#            black text on cyan = the one it wants most
+# There are no Hide rules here, so this block can never hide a drop.
+# Filters cannot read a unique's name, only its base type. A cyan unique
+# means "could be the one you want", not "is".
+#=====================================================================
+
+#---------------------------------------------------------------------
+# 1. UNIQUES
+#---------------------------------------------------------------------
+
+# Ryslatha's Coil (Ornate Belt): the one unique the build really wants
+Show
+	Rarity Unique
+	BaseType == "Ornate Belt"
+	SetFontSize 45
+	SetTextColor 0 0 0 255
+	SetBorderColor 0 0 0 255
+	SetBackgroundColor 0 204 255 255
+	PlayAlertSound 6 300
+	PlayEffect Cyan
+	MinimapIcon 0 Cyan Star
+
+# Beetlebite (Threaded Shoes, drops in Act 2 in 1.0),
+# Beira's Anguish (Dousing Charm)
+Show
+	Rarity Unique
+	BaseType == "Threaded Shoes" "Dousing Charm"
+	SetFontSize 45
+	SetTextColor 0 204 255 255
+	SetBorderColor 0 204 255 255
+	SetBackgroundColor 20 20 0 255
+	PlayAlertSound 3 300
+	PlayEffect Cyan
+	MinimapIcon 0 Cyan Star
+
+# Plain Threaded Shoes: use an Orb of Chance on them to try for Beetlebite
+Show
+	Rarity Normal
+	BaseType == "Threaded Shoes"
+	SetFontSize 45
+	SetTextColor 0 204 255 255
+	SetBackgroundColor 20 20 0 255
+	PlayAlertSound 2 300
+	PlayEffect Cyan Temp
+	MinimapIcon 1 Cyan Star
+
+#---------------------------------------------------------------------
+# 2. RUNES, IDOL AND ESSENCES NAMED IN THE BUILD
+#---------------------------------------------------------------------
+
+# Iron Runes add Physical Damage to swords, Wolf Idol (gloves) adds
+# Bleeding magnitude
+Show
+	Class == "Augment"
+	BaseType == "Greater Iron Rune" "Perfect Iron Rune" "Wolf Idol"
+	SetFontSize 45
+	SetTextColor 0 204 255 255
+	SetBackgroundColor 20 20 0 255
+	PlayAlertSound 2 300
+	PlayEffect Cyan Temp
+	MinimapIcon 1 Cyan Pentagon
+
+# Smaller Iron Runes only matter in the campaign
+Show
+	Class == "Augment"
+	BaseType == "Lesser Iron Rune" "Iron Rune"
+	AreaLevel <= 64
+	SetFontSize 45
+	SetTextColor 0 204 255 255
+	SetBackgroundColor 20 20 0 255
+	PlayAlertSound 2 300
+	PlayEffect Cyan Temp
+	MinimapIcon 1 Cyan Pentagon
+
+# Essence of Abrasion = his cheap sword craft, Perfect Essence of Battle
+# = +Attack skill levels on a sword
+Show
+	BaseType == "Greater Essence of Abrasion" "Perfect Essence of Abrasion" "Perfect Essence of Battle"
+	SetFontSize 45
+	SetTextColor 0 204 255 255
+	SetBackgroundColor 20 20 0 255
+	PlayAlertSound 2 300
+	PlayEffect Cyan Temp
+	MinimapIcon 1 Cyan Hexagon
+
+Show
+	BaseType == "Lesser Essence of Abrasion" "Essence of Abrasion"
+	AreaLevel <= 64
+	SetFontSize 45
+	SetTextColor 0 204 255 255
+	SetBackgroundColor 20 20 0 255
+	PlayAlertSound 2 300
+	PlayEffect Cyan Temp
+	MinimapIcon 1 Cyan Hexagon
+
+#---------------------------------------------------------------------
+# 3. TWO-HANDED SWORDS (want: highest Physical Damage, + Melee or
+#    Attack skill levels, Bleeding magnitude)
+#---------------------------------------------------------------------
+
+# High-tier unidentified: always pick up and identify
+Show
+	UnidentifiedItemTier >= 3
+	Rarity Rare
+	Class == "Two Hand Swords"
+	SetFontSize 45
+	SetTextColor 255 128 0 255
+	SetBorderColor 255 128 0 255
+	SetBackgroundColor 20 20 0 255
+	PlayAlertSound 1 300
+	PlayEffect Orange
+	MinimapIcon 0 Orange Diamond
+
+Show
+	UnidentifiedItemTier >= 4
+	Rarity Magic
+	Class == "Two Hand Swords"
+	SetFontSize 45
+	SetTextColor 255 128 0 255
+	SetBorderColor 255 128 0 255
+	SetBackgroundColor 20 20 0 255
+	PlayAlertSound 1 300
+	PlayEffect Orange
+	MinimapIcon 0 Orange Diamond
+
+# Any rare two-handed sword through the campaign and early maps
+Show
+	Rarity Rare
+	Class == "Two Hand Swords"
+	AreaLevel <= 74
+	SetFontSize 45
+	SetTextColor 163 53 238 255
+	SetBorderColor 163 53 238 255
+	SetBackgroundColor 20 20 0 255
+	PlayEffect Purple Temp
+	MinimapIcon 1 Purple Diamond
+
+# Magic two-handed swords in the campaign
+Show
+	Rarity Magic
+	Class == "Two Hand Swords"
+	AreaLevel <= 64
+	SetFontSize 42
+	SetTextColor 0 112 221 255
+	SetBorderColor 0 112 221 255
+	SetBackgroundColor 20 20 0 255
+	MinimapIcon 2 Blue Diamond
+
+# His sword bases, for crafting
+Show
+	ItemLevel >= 80
+	Rarity Normal
+	BaseType == "Lithe Blade" "Tyrant Blade"
+	SetFontSize 45
+	SetTextColor 163 53 238 255
+	SetBorderColor 163 53 238 255
+	SetBackgroundColor 20 20 0 255
+	PlayEffect Purple Temp
+	MinimapIcon 1 Purple Diamond
+
+#---------------------------------------------------------------------
+# 4. ONE-HANDED SWORDS FOR ACTS 1-2 (two in weapon set 1 for Parry)
+#---------------------------------------------------------------------
+
+Show
+	Rarity Magic Rare
+	Class == "One Hand Swords"
+	AreaLevel <= 28
+	SetFontSize 42
+	SetTextColor 0 112 221 255
+	SetBorderColor 0 112 221 255
+	SetBackgroundColor 20 20 0 255
+	MinimapIcon 2 Blue Triangle
+
+#---------------------------------------------------------------------
+# 5. ARMOUR (pure Armour / Strength bases; want Life, resistances,
+#    Strength, movement speed on boots)
+#---------------------------------------------------------------------
+
+Show
+	UnidentifiedItemTier >= 4
+	Rarity Rare
+	Class == "Body Armours" "Helmets" "Gloves" "Boots"
+	BaseArmour > 0
+	BaseEvasion 0
+	BaseEnergyShield 0
+	SetFontSize 45
+	SetTextColor 255 128 0 255
+	SetBorderColor 255 128 0 255
+	SetBackgroundColor 20 20 0 255
+	PlayAlertSound 1 300
+	PlayEffect Orange
+	MinimapIcon 0 Orange Square
+
+Show
+	UnidentifiedItemTier >= 5
+	Rarity Magic
+	Class == "Body Armours" "Helmets" "Gloves" "Boots"
+	BaseArmour > 0
+	BaseEvasion 0
+	BaseEnergyShield 0
+	SetFontSize 45
+	SetTextColor 163 53 238 255
+	SetBorderColor 163 53 238 255
+	SetBackgroundColor 20 20 0 255
+	PlayEffect Purple Temp
+	MinimapIcon 1 Purple Square
+
+Show
+	UnidentifiedItemTier >= 3
+	Rarity Rare
+	Class == "Body Armours" "Helmets" "Gloves" "Boots"
+	BaseArmour > 0
+	BaseEvasion 0
+	BaseEnergyShield 0
+	SetFontSize 45
+	SetTextColor 163 53 238 255
+	SetBorderColor 163 53 238 255
+	SetBackgroundColor 20 20 0 255
+	PlayEffect Purple Temp
+	MinimapIcon 1 Purple Square
+
+# Any Armour rare through the campaign and early maps
+Show
+	Rarity Rare
+	Class == "Body Armours" "Helmets" "Gloves" "Boots"
+	BaseArmour > 0
+	BaseEvasion 0
+	BaseEnergyShield 0
+	AreaLevel <= 74
+	SetFontSize 42
+	SetTextColor 0 112 221 255
+	SetBorderColor 0 112 221 255
+	SetBackgroundColor 20 20 0 255
+	MinimapIcon 2 Blue Square
+
+# His armour bases, for crafting
+Show
+	ItemLevel >= 80
+	Rarity Normal
+	BaseType == "Guardian Greathelm" "Ornate Plate" "Steelmail Gauntlets" "Bulwark Greaves"
+	SetFontSize 42
+	SetTextColor 0 112 221 255
+	SetBorderColor 0 112 221 255
+	SetBackgroundColor 20 20 0 255
+	MinimapIcon 2 Blue Square
+
+# Armour / Evasion hybrids (his gloves are one): only the best ones,
+# shown quietly
+Show
+	UnidentifiedItemTier >= 4
+	Rarity Rare
+	Class == "Body Armours" "Helmets" "Gloves" "Boots"
+	BaseArmour > 0
+	BaseEvasion > 0
+	BaseEnergyShield 0
+	SetFontSize 42
+	SetTextColor 0 112 221 255
+	SetBorderColor 0 112 221 255
+	SetBackgroundColor 20 20 0 255
+	MinimapIcon 2 Blue Square
+
+#---------------------------------------------------------------------
+# 6. JEWELLERY (want: Life, resistances, Strength for Giant's Blood,
+#    flat Physical damage on rings, + Melee skill levels on the amulet)
+#---------------------------------------------------------------------
+
+Show
+	UnidentifiedItemTier >= 4
+	Rarity Rare
+	Class == "Amulets" "Rings" "Belts"
+	SetFontSize 45
+	SetTextColor 255 128 0 255
+	SetBorderColor 255 128 0 255
+	SetBackgroundColor 20 20 0 255
+	PlayAlertSound 1 300
+	PlayEffect Orange
+	MinimapIcon 0 Orange Circle
+
+# The bases his character wears
+Show
+	Rarity Rare
+	BaseType == "Sapphire Ring" "Unset Ring" "Crimson Amulet"
+	SetFontSize 45
+	SetTextColor 163 53 238 255
+	SetBorderColor 163 53 238 255
+	SetBackgroundColor 20 20 0 255
+	PlayEffect Purple Temp
+	MinimapIcon 1 Purple Circle
+
+Show
+	UnidentifiedItemTier >= 3
+	Rarity Rare
+	Class == "Amulets" "Rings" "Belts"
+	SetFontSize 45
+	SetTextColor 163 53 238 255
+	SetBorderColor 163 53 238 255
+	SetBackgroundColor 20 20 0 255
+	PlayEffect Purple Temp
+	MinimapIcon 1 Purple Circle
+
+# Any rare jewellery through the campaign and early maps
+Show
+	Rarity Rare
+	Class == "Amulets" "Rings" "Belts"
+	AreaLevel <= 74
+	SetFontSize 42
+	SetTextColor 0 112 221 255
+	SetBorderColor 0 112 221 255
+	SetBackgroundColor 20 20 0 255
+	MinimapIcon 2 Blue Circle
+
+#---------------------------------------------------------------------
+# 7. JEWELS (Ruby)
+#---------------------------------------------------------------------
+
+Show
+	Rarity Rare
+	Class == "Jewels"
+	BaseType == "Ruby"
+	SetFontSize 45
+	SetTextColor 255 128 0 255
+	SetBorderColor 255 128 0 255
+	SetBackgroundColor 20 20 0 255
+	PlayAlertSound 1 300
+	PlayEffect Orange
+	MinimapIcon 0 Orange Hexagon
+
+Show
+	Rarity Magic
+	Class == "Jewels"
+	BaseType == "Ruby"
+	SetFontSize 45
+	SetTextColor 163 53 238 255
+	SetBorderColor 163 53 238 255
+	SetBackgroundColor 20 20 0 255
+	PlayEffect Purple Temp
+	MinimapIcon 1 Purple Hexagon
+
+#---------------------------------------------------------------------
+# 8. HIGH-LEVEL UNCUT GEMS
+#---------------------------------------------------------------------
+
+Show
+	GemLevel >= 19
+	BaseType "Uncut Skill Gem" "Uncut Spirit Gem"
+	SetFontSize 45
+	SetTextColor 255 128 0 255
+	SetBorderColor 255 128 0 255
+	SetBackgroundColor 20 20 0 255
+	PlayAlertSound 1 300
+	PlayEffect Orange
+	MinimapIcon 0 Orange Cross
+
+#========= END OF EXPLOSIVE BLEED MASTER AT ARMS RULES ===============

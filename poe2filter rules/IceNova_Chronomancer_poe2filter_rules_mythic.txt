@@ -1,0 +1,313 @@
+#=====================================================================
+# ICE NOVA SORCERESS / CHRONOMANCER (Phalanx) - rules for poe2filter.com
+# Paste into: Custom Rules tab > Free-text Rules > "Insert At Top"
+# Build: mobalytics.gg/poe-2/profile/deadly-dagger-ucmy5t/builds/
+#        1d3da51f-9779-4074-a640-2d001975139a
+# Built from the guide's "Early Endgame", "Act 1" and "Interludes" gear
+# (27 Dec 2026). Unique and base names checked on poe2db.
+#
+# Mythic colours (FilterBlade's Mythic style):
+#   ORANGE = best gear for this build (beam + sound)
+#   PURPLE = good gear for this build (short beam)
+#   BLUE   = okay gear for this build
+#   CYAN   = uniques and other items it wants;
+#            black text on cyan = the one it wants most
+# There are no Hide rules here, so this block can never hide a drop.
+# Filters cannot read a unique's name, only its base type. A cyan unique
+# means "could be the one you want", not "is".
+#
+# Weapon set 2 carries Frost Bomb, Orb of Storms and Shroud with its
+# own passive points. Shroud needs a dagger, so keep one there (the
+# guide uses a Glass Shank); section 7 shows daggers early in Act 1.
+#=====================================================================
+
+#---------------------------------------------------------------------
+# 1. UNIQUES
+#---------------------------------------------------------------------
+
+# Blueflame Bracers (Goldcast Cuffs): turns fire damage into cold and
+# grants the Frostflame skill the build uses
+Show
+	Rarity Unique
+	BaseType == "Goldcast Cuffs"
+	SetFontSize 45
+	SetTextColor 0 0 0 255
+	SetBorderColor 0 0 0 255
+	SetBackgroundColor 0 204 255 255
+	PlayAlertSound 6 300
+	PlayEffect Cyan
+	MinimapIcon 0 Cyan Star
+
+# Dream Fragments (Sapphire Ring: can't be chilled or frozen),
+# Prism of Belief (Diamond jewel: +1 to 3 to level of all skills),
+# Beira's Anguish (Dousing Charm), Corpsewade (Iron Greaves: the
+# guide's levelling boots, 10% movement speed)
+Show
+	Rarity Unique
+	BaseType == "Sapphire Ring" "Diamond" "Dousing Charm" "Iron Greaves"
+	SetFontSize 45
+	SetTextColor 0 204 255 255
+	SetBorderColor 0 204 255 255
+	SetBackgroundColor 20 20 0 255
+	PlayAlertSound 3 300
+	PlayEffect Cyan
+	MinimapIcon 0 Cyan Star
+
+#---------------------------------------------------------------------
+# 2. STAVES (want: + Level of all Spell Skills, Spell Damage,
+#    Cast Speed, Critical Hit Chance for Spells)
+#---------------------------------------------------------------------
+
+# Chiming Staff grants Sigil of Power, the guide's endgame staff
+Show
+	Rarity Rare
+	BaseType == "Chiming Staff"
+	SetFontSize 45
+	SetTextColor 255 128 0 255
+	SetBorderColor 255 128 0 255
+	SetBackgroundColor 20 20 0 255
+	PlayAlertSound 1 300
+	PlayEffect Orange
+	MinimapIcon 0 Orange Diamond
+
+# Plain and magic Chiming Staves: bases to craft on
+Show
+	Rarity Normal Magic
+	BaseType == "Chiming Staff"
+	SetFontSize 45
+	SetTextColor 163 53 238 255
+	SetBorderColor 163 53 238 255
+	SetBackgroundColor 20 20 0 255
+	PlayEffect Purple Temp
+	MinimapIcon 1 Purple Diamond
+
+# High-tier unidentified staves: always pick up and identify
+Show
+	UnidentifiedItemTier >= 3
+	Rarity Rare
+	Class == "Staves"
+	SetFontSize 45
+	SetTextColor 255 128 0 255
+	SetBorderColor 255 128 0 255
+	SetBackgroundColor 20 20 0 255
+	PlayAlertSound 1 300
+	PlayEffect Orange
+	MinimapIcon 0 Orange Diamond
+
+# Any rare staff through the campaign and early maps
+Show
+	Rarity Rare
+	Class == "Staves"
+	AreaLevel <= 74
+	SetFontSize 45
+	SetTextColor 163 53 238 255
+	SetBorderColor 163 53 238 255
+	SetBackgroundColor 20 20 0 255
+	PlayEffect Purple Temp
+	MinimapIcon 1 Purple Diamond
+
+# Magic staves in the campaign (the guide starts Act 1 on a magic
+# staff with Spell Damage and a + level mod)
+Show
+	Rarity Magic
+	Class == "Staves"
+	AreaLevel <= 64
+	SetFontSize 42
+	SetTextColor 0 112 221 255
+	SetBorderColor 0 112 221 255
+	SetBackgroundColor 20 20 0 255
+	MinimapIcon 2 Blue Diamond
+
+#---------------------------------------------------------------------
+# 3. ARMOUR (endgame: Energy Shield or Armour / Energy Shield;
+#    want Life, Energy Shield, Intelligence, resistances, Rarity,
+#    movement speed on boots. In the campaign the guide wears any base
+#    with Life and resistances.)
+#---------------------------------------------------------------------
+
+# Energy Shield and Armour / Energy Shield bases
+Show
+	UnidentifiedItemTier >= 4
+	Rarity Rare
+	Class == "Body Armours" "Helmets" "Gloves" "Boots"
+	BaseEnergyShield > 0
+	BaseEvasion 0
+	SetFontSize 45
+	SetTextColor 255 128 0 255
+	SetBorderColor 255 128 0 255
+	SetBackgroundColor 20 20 0 255
+	PlayAlertSound 1 300
+	PlayEffect Orange
+	MinimapIcon 0 Orange Square
+
+Show
+	UnidentifiedItemTier >= 3
+	Rarity Rare
+	Class == "Body Armours" "Helmets" "Gloves" "Boots"
+	BaseEnergyShield > 0
+	BaseEvasion 0
+	SetFontSize 45
+	SetTextColor 163 53 238 255
+	SetBorderColor 163 53 238 255
+	SetBackgroundColor 20 20 0 255
+	PlayEffect Purple Temp
+	MinimapIcon 1 Purple Square
+
+# Any Energy Shield or Armour / Energy Shield rare through the campaign
+# and early maps
+Show
+	Rarity Rare
+	Class == "Body Armours" "Helmets" "Gloves" "Boots"
+	BaseEnergyShield > 0
+	BaseEvasion 0
+	AreaLevel <= 74
+	SetFontSize 42
+	SetTextColor 0 112 221 255
+	SetBorderColor 0 112 221 255
+	SetBackgroundColor 20 20 0 255
+	MinimapIcon 2 Blue Square
+
+# Any other rare armour in the campaign
+Show
+	Rarity Rare
+	Class == "Body Armours" "Helmets" "Gloves" "Boots"
+	AreaLevel <= 64
+	SetFontSize 42
+	SetTextColor 0 112 221 255
+	SetBorderColor 0 112 221 255
+	SetBackgroundColor 20 20 0 255
+	MinimapIcon 2 Blue Square
+
+# Magic boots in the campaign (chance of movement speed)
+Show
+	Rarity Magic
+	Class == "Boots"
+	AreaLevel <= 64
+	SetFontSize 42
+	SetTextColor 0 112 221 255
+	SetBorderColor 0 112 221 255
+	SetBackgroundColor 20 20 0 255
+	MinimapIcon 2 Blue Square
+
+#---------------------------------------------------------------------
+# 4. JEWELLERY (want: Life, resistances, Rarity, Intelligence;
+#    Cast Speed and + Level of all Spell Skills on the amulet)
+#---------------------------------------------------------------------
+
+Show
+	UnidentifiedItemTier >= 4
+	Rarity Rare
+	Class == "Amulets" "Rings" "Belts"
+	SetFontSize 45
+	SetTextColor 255 128 0 255
+	SetBorderColor 255 128 0 255
+	SetBackgroundColor 20 20 0 255
+	PlayAlertSound 1 300
+	PlayEffect Orange
+	MinimapIcon 0 Orange Circle
+
+# The bases the guide wears: Gold Ring (Rarity), Prismatic Ring and
+# Pearlescent Amulet (all resistances)
+Show
+	Rarity Rare
+	BaseType == "Gold Ring" "Prismatic Ring" "Pearlescent Amulet"
+	SetFontSize 45
+	SetTextColor 163 53 238 255
+	SetBorderColor 163 53 238 255
+	SetBackgroundColor 20 20 0 255
+	PlayEffect Purple Temp
+	MinimapIcon 1 Purple Circle
+
+Show
+	UnidentifiedItemTier >= 3
+	Rarity Rare
+	Class == "Amulets" "Rings" "Belts"
+	SetFontSize 45
+	SetTextColor 163 53 238 255
+	SetBorderColor 163 53 238 255
+	SetBackgroundColor 20 20 0 255
+	PlayEffect Purple Temp
+	MinimapIcon 1 Purple Circle
+
+# Any rare jewellery through the campaign and early maps
+Show
+	Rarity Rare
+	Class == "Amulets" "Rings" "Belts"
+	AreaLevel <= 74
+	SetFontSize 42
+	SetTextColor 0 112 221 255
+	SetBorderColor 0 112 221 255
+	SetBackgroundColor 20 20 0 255
+	MinimapIcon 2 Blue Circle
+
+#---------------------------------------------------------------------
+# 5. JEWELS (the guide only lists Prism of Belief; Sapphires are the
+#    Intelligence jewels that roll spell and cold mods)
+#---------------------------------------------------------------------
+
+Show
+	Rarity Rare
+	Class == "Jewels"
+	BaseType == "Sapphire"
+	SetFontSize 45
+	SetTextColor 163 53 238 255
+	SetBorderColor 163 53 238 255
+	SetBackgroundColor 20 20 0 255
+	PlayEffect Purple Temp
+	MinimapIcon 1 Purple Hexagon
+
+Show
+	Rarity Magic
+	Class == "Jewels"
+	BaseType == "Sapphire"
+	SetFontSize 42
+	SetTextColor 0 112 221 255
+	SetBorderColor 0 112 221 255
+	SetBackgroundColor 20 20 0 255
+	MinimapIcon 2 Blue Hexagon
+
+#---------------------------------------------------------------------
+# 6. CHARMS THE GUIDE USES (Thawing Charm and Silver Charm next to
+#    Beira's Anguish)
+#---------------------------------------------------------------------
+
+Show
+	Rarity Magic Rare
+	BaseType == "Thawing Charm" "Silver Charm"
+	SetFontSize 42
+	SetTextColor 0 112 221 255
+	SetBorderColor 0 112 221 255
+	SetBackgroundColor 20 20 0 255
+	MinimapIcon 2 Blue Kite
+
+#---------------------------------------------------------------------
+# 7. A DAGGER FOR WEAPON SET 2 (Shroud only works with a dagger;
+#    any dagger will do, so this only shows them early in Act 1)
+#---------------------------------------------------------------------
+
+Show
+	Rarity Normal Magic
+	Class == "Daggers"
+	AreaLevel <= 16
+	SetFontSize 42
+	SetTextColor 0 112 221 255
+	SetBorderColor 0 112 221 255
+	SetBackgroundColor 20 20 0 255
+	MinimapIcon 2 Blue Triangle
+
+#---------------------------------------------------------------------
+# 8. HIGH-LEVEL UNCUT GEMS
+#---------------------------------------------------------------------
+
+Show
+	GemLevel >= 19
+	BaseType "Uncut Skill Gem" "Uncut Spirit Gem"
+	SetFontSize 45
+	SetTextColor 255 128 0 255
+	SetBorderColor 255 128 0 255
+	SetBackgroundColor 20 20 0 255
+	PlayAlertSound 1 300
+	PlayEffect Orange
+	MinimapIcon 0 Orange Cross
+
+#========= END OF ICE NOVA SORCERESS / CHRONOMANCER RULES ============

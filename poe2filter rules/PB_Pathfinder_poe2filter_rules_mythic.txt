@@ -1,0 +1,340 @@
+#=====================================================================
+# POISONBURST ARROW PATHFINDER - build rules for poe2filter.com
+# Paste into: Custom Rules tab > Free-text Rules > "Insert At Top"
+# Build: maxroll.gg/poe2/build-guides/poisonburst-arrow-pathfinder
+# Item names checked for PoE2 1.0.0c (19 Dec 2026)
+#
+# Mythic colours (FilterBlade's Mythic style):
+#   ORANGE = best gear for this build (beam + sound)
+#   PURPLE = good gear for this build (short beam)
+#   BLUE   = okay gear for this build
+#   CYAN   = uniques, runes, gems and other items it wants;
+#            black text on cyan = the one it wants most
+# There are no Hide rules here, so this block can never hide a drop.
+# Filters cannot read a unique's name, only its base type. A cyan unique
+# means "could be the one you want", not "is".
+#=====================================================================
+
+#---------------------------------------------------------------------
+# 1. UNIQUES
+#---------------------------------------------------------------------
+
+# Core: Plaguefinger (Gauze Wraps), Slivertongue (Zealot Bow),
+# Voltaxic Rift (Fanatic Bow)
+Show
+	Rarity Unique
+	BaseType == "Gauze Wraps" "Zealot Bow" "Fanatic Bow"
+	SetFontSize 45
+	SetTextColor 0 204 255 255
+	SetBorderColor 0 204 255 255
+	SetBackgroundColor 20 20 0 255
+	PlayAlertSound 3 300
+	PlayEffect Cyan
+	MinimapIcon 0 Cyan Star
+
+# Endgame: Megalomaniac / Heart of the Well / From Nothing (Diamond),
+# Cadiro's Gambit (Primed Quiver), Ryslatha's Coil (Ornate Belt),
+# Headhunter (Heavy Belt), Darkness Enthroned (Fine Belt)
+Show
+	Rarity Unique
+	BaseType == "Diamond" "Primed Quiver" "Ornate Belt" "Heavy Belt" "Fine Belt"
+	SetFontSize 45
+	SetTextColor 0 0 0 255
+	SetBorderColor 0 0 0 255
+	SetBackgroundColor 0 204 255 255
+	PlayAlertSound 6 300
+	PlayEffect Cyan
+	MinimapIcon 0 Cyan Star
+
+#---------------------------------------------------------------------
+# 2. SUPPORT GEM AND RUNES NAMED IN THE GUIDE
+#---------------------------------------------------------------------
+Show
+	BaseType == "Rigwald's Ferocity"
+	SetFontSize 45
+	SetTextColor 0 0 0 255
+	SetBorderColor 0 0 0 255
+	SetBackgroundColor 0 204 255 255
+	PlayAlertSound 6 300
+	PlayEffect Cyan
+	MinimapIcon 0 Cyan Kite
+
+# Life and cold resistance runes while leveling
+Show
+	Class == "Augment"
+	BaseType == "Lesser Body Rune" "Body Rune" "Greater Body Rune" "Lesser Glacial Rune" "Glacial Rune" "Greater Glacial Rune"
+	AreaLevel <= 64
+	SetFontSize 42
+	SetTextColor 0 204 255 255
+	SetBackgroundColor 20 20 0 255
+	PlayEffect Cyan Temp
+	MinimapIcon 2 Cyan Pentagon
+
+#---------------------------------------------------------------------
+# 3. BOWS (want: high Physical Damage, + Projectile levels, Attack
+#    Speed, Critical Chance)
+#---------------------------------------------------------------------
+
+# High-tier unidentified bows and quivers: always pick up and identify
+Show
+	UnidentifiedItemTier >= 3
+	Rarity Rare
+	Class == "Bows" "Quivers"
+	SetFontSize 45
+	SetTextColor 255 128 0 255
+	SetBorderColor 255 128 0 255
+	SetBackgroundColor 20 20 0 255
+	PlayAlertSound 1 300
+	PlayEffect Orange
+	MinimapIcon 0 Orange Diamond
+
+Show
+	UnidentifiedItemTier >= 4
+	Rarity Magic
+	Class == "Bows" "Quivers"
+	SetFontSize 45
+	SetTextColor 255 128 0 255
+	SetBorderColor 255 128 0 255
+	SetBackgroundColor 20 20 0 255
+	PlayAlertSound 1 300
+	PlayEffect Orange
+	MinimapIcon 0 Orange Diamond
+
+# Any rare bow or quiver through the campaign and early maps
+Show
+	Rarity Rare
+	Class == "Bows" "Quivers"
+	AreaLevel <= 74
+	SetFontSize 45
+	SetTextColor 163 53 238 255
+	SetBorderColor 163 53 238 255
+	SetBackgroundColor 20 20 0 255
+	PlayEffect Purple Temp
+	MinimapIcon 1 Purple Diamond
+
+# Magic bows and quivers in the campaign: most of your power is here
+Show
+	Rarity Magic
+	Class == "Bows" "Quivers"
+	AreaLevel <= 64
+	SetFontSize 42
+	SetTextColor 0 112 221 255
+	SetBorderColor 0 112 221 255
+	SetBackgroundColor 20 20 0 255
+	MinimapIcon 2 Blue Diamond
+
+# Endgame crafting bases: Gemini (extra projectile), Chieftain (+1
+# poison on targets), Warmonger (high base physical damage)
+Show
+	ItemLevel >= 80
+	Rarity Normal
+	BaseType == "Gemini Bow" "Chieftain Bow" "Warmonger Bow"
+	SetFontSize 45
+	SetTextColor 163 53 238 255
+	SetBorderColor 163 53 238 255
+	SetBackgroundColor 20 20 0 255
+	PlayEffect Purple Temp
+	MinimapIcon 1 Purple Diamond
+
+#---------------------------------------------------------------------
+# 4. VISCERAL QUIVER (extra Critical Chance for the physical setup)
+#---------------------------------------------------------------------
+Show
+	Rarity Rare
+	BaseType == "Visceral Quiver"
+	SetFontSize 45
+	SetTextColor 163 53 238 255
+	SetBorderColor 163 53 238 255
+	SetBackgroundColor 20 20 0 255
+	PlayEffect Purple Temp
+	MinimapIcon 1 Purple Triangle
+
+Show
+	ItemLevel >= 75
+	Rarity Normal Magic
+	BaseType == "Visceral Quiver"
+	SetFontSize 42
+	SetTextColor 0 112 221 255
+	SetBorderColor 0 112 221 255
+	SetBackgroundColor 20 20 0 255
+	MinimapIcon 2 Blue Triangle
+
+#---------------------------------------------------------------------
+# 5. EVASION AND EVASION / ENERGY SHIELD ARMOUR (no Armour on the base)
+#---------------------------------------------------------------------
+Show
+	UnidentifiedItemTier >= 4
+	Rarity Rare
+	Class == "Body Armours" "Helmets" "Gloves" "Boots"
+	BaseEvasion > 0
+	BaseArmour 0
+	SetFontSize 45
+	SetTextColor 255 128 0 255
+	SetBorderColor 255 128 0 255
+	SetBackgroundColor 20 20 0 255
+	PlayAlertSound 1 300
+	PlayEffect Orange
+	MinimapIcon 0 Orange Square
+
+Show
+	UnidentifiedItemTier >= 5
+	Rarity Magic
+	Class == "Body Armours" "Helmets" "Gloves" "Boots"
+	BaseEvasion > 0
+	BaseArmour 0
+	SetFontSize 45
+	SetTextColor 163 53 238 255
+	SetBorderColor 163 53 238 255
+	SetBackgroundColor 20 20 0 255
+	PlayEffect Purple Temp
+	MinimapIcon 1 Purple Square
+
+Show
+	UnidentifiedItemTier >= 3
+	Rarity Rare
+	Class == "Body Armours" "Helmets" "Gloves" "Boots"
+	BaseEvasion > 0
+	BaseArmour 0
+	SetFontSize 45
+	SetTextColor 163 53 238 255
+	SetBorderColor 163 53 238 255
+	SetBackgroundColor 20 20 0 255
+	PlayEffect Purple Temp
+	MinimapIcon 1 Purple Square
+
+# Any evasion or hybrid rare through the campaign and early maps
+Show
+	Rarity Rare
+	Class == "Body Armours" "Helmets" "Gloves" "Boots"
+	BaseEvasion > 0
+	BaseArmour 0
+	AreaLevel <= 74
+	SetFontSize 42
+	SetTextColor 0 112 221 255
+	SetBorderColor 0 112 221 255
+	SetBackgroundColor 20 20 0 255
+	MinimapIcon 2 Blue Square
+
+#---------------------------------------------------------------------
+# 6. PURE ENERGY SHIELD HELMETS (only wear one after you allocate
+#    Subterfuge Mask)
+#---------------------------------------------------------------------
+Show
+	UnidentifiedItemTier >= 4
+	Rarity Rare
+	Class == "Helmets"
+	BaseEnergyShield > 0
+	BaseArmour 0
+	BaseEvasion 0
+	SetFontSize 45
+	SetTextColor 255 128 0 255
+	SetBorderColor 255 128 0 255
+	SetBackgroundColor 20 20 0 255
+	PlayAlertSound 1 300
+	PlayEffect Orange
+	MinimapIcon 0 Orange Square
+
+Show
+	Rarity Rare
+	Class == "Helmets"
+	BaseEnergyShield > 0
+	BaseArmour 0
+	BaseEvasion 0
+	AreaLevel >= 65
+	SetFontSize 42
+	SetTextColor 0 112 221 255
+	SetBorderColor 0 112 221 255
+	SetBackgroundColor 20 20 0 255
+	MinimapIcon 2 Blue Square
+
+#---------------------------------------------------------------------
+# 7. JEWELLERY (want: Projectile levels, added Attack damage, Life,
+#    resistances, attributes)
+#---------------------------------------------------------------------
+Show
+	UnidentifiedItemTier >= 4
+	Rarity Rare
+	Class == "Amulets" "Rings" "Belts"
+	SetFontSize 45
+	SetTextColor 255 128 0 255
+	SetBorderColor 255 128 0 255
+	SetBackgroundColor 20 20 0 255
+	PlayAlertSound 1 300
+	PlayEffect Orange
+	MinimapIcon 0 Orange Circle
+
+Show
+	UnidentifiedItemTier >= 3
+	Rarity Rare
+	Class == "Amulets" "Rings" "Belts"
+	SetFontSize 45
+	SetTextColor 163 53 238 255
+	SetBorderColor 163 53 238 255
+	SetBackgroundColor 20 20 0 255
+	PlayEffect Purple Temp
+	MinimapIcon 1 Purple Circle
+
+# Any rare jewellery through the campaign and early maps
+Show
+	Rarity Rare
+	Class == "Amulets" "Rings" "Belts"
+	AreaLevel <= 74
+	SetFontSize 42
+	SetTextColor 0 112 221 255
+	SetBorderColor 0 112 221 255
+	SetBackgroundColor 20 20 0 255
+	MinimapIcon 2 Blue Circle
+
+#---------------------------------------------------------------------
+# 8. JEWELS
+#    Emerald: Bow / Physical / Projectile Damage, Evasion, Poison
+#    Sapphire: you want at least one with Recover % Mana on Kill
+#---------------------------------------------------------------------
+Show
+	Rarity Rare
+	Class == "Jewels"
+	BaseType == "Emerald" "Time-Lost Emerald"
+	SetFontSize 45
+	SetTextColor 255 128 0 255
+	SetBorderColor 255 128 0 255
+	SetBackgroundColor 20 20 0 255
+	PlayAlertSound 1 300
+	PlayEffect Orange
+	MinimapIcon 0 Orange Hexagon
+
+Show
+	Rarity Magic
+	Class == "Jewels"
+	BaseType == "Emerald" "Time-Lost Emerald"
+	SetFontSize 45
+	SetTextColor 163 53 238 255
+	SetBorderColor 163 53 238 255
+	SetBackgroundColor 20 20 0 255
+	PlayEffect Purple Temp
+	MinimapIcon 1 Purple Hexagon
+
+Show
+	Rarity Magic Rare
+	Class == "Jewels"
+	BaseType == "Sapphire"
+	SetFontSize 42
+	SetTextColor 0 112 221 255
+	SetBorderColor 0 112 221 255
+	SetBackgroundColor 20 20 0 255
+	MinimapIcon 2 Blue Hexagon
+
+#---------------------------------------------------------------------
+# 9. HIGH-LEVEL UNCUT GEMS
+#---------------------------------------------------------------------
+Show
+	GemLevel >= 19
+	BaseType "Uncut Skill Gem" "Uncut Spirit Gem"
+	SetFontSize 45
+	SetTextColor 255 128 0 255
+	SetBorderColor 255 128 0 255
+	SetBackgroundColor 20 20 0 255
+	PlayAlertSound 1 300
+	PlayEffect Orange
+	MinimapIcon 0 Orange Cross
+
+#============ END OF POISONBURST ARROW PATHFINDER RULES ==============

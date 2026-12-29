@@ -1,0 +1,63 @@
+# Tests every push. On a version tag (v1.2.0) it also builds Exile-Build-Buddy.exe on Windows and
+# publishes it, with its SHA-256, as a GitHub release: that's what the buddy's "Update and restart"
+# downloads. To release: add a "## v1.2.0" section to CHANGELOG.md, set VERSION in
+# python/buddy_version.py, commit, then: git tag v1.2.0 && git push origin main v1.2.0
+name: Build and release
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Tests
+        run: python tests/run_all.py
+
+  build:
+    needs: test
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Put the tag's version in the program
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: python tools/stamp_version.py "${{ github.ref_name }}"
+      - name: Build Exile-Build-Buddy.exe
+        working-directory: python
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pyinstaller
+          python -m PyInstaller --noconfirm --clean --onefile --windowed --name Exile-Build-Buddy --icon buddy.ico --add-data "buddy.ico;." --add-data "game_names.txt;." --add-data "../exile_buddy_data.txt;." --add-data "../poe2filter rules;poe2filter rules" exile_buddy.pyw
+      - name: Checksum
+        shell: pwsh
+        run: |
+          $h = (Get-FileHash python/dist/Exile-Build-Buddy.exe -Algorithm SHA256).Hash.ToLower()
+          Set-Content -Path python/dist/Exile-Build-Buddy.exe.sha256 -Value "$h  Exile-Build-Buddy.exe" -Encoding ascii -NoNewline
+          Get-Item python/dist/*
+      - name: Keep the .exe with this run
+        uses: actions/upload-artifact@v4
+        with:
+          name: Exile-Build-Buddy
+          path: python/dist/Exile-Build-Buddy.exe*
+      - name: Publish the release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python tools/release_notes.py "$GITHUB_REF_NAME" > notes.md
+          gh release create "$GITHUB_REF_NAME" python/dist/Exile-Build-Buddy.exe python/dist/Exile-Build-Buddy.exe.sha256 --title "Exile Build Buddy $GITHUB_REF_NAME" --notes-file notes.md

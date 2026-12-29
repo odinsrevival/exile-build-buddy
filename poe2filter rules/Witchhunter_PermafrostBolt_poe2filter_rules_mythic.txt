@@ -1,0 +1,334 @@
+#=====================================================================
+# PERMAFROST BOLT WITCHHUNTER (aer0) - build rules for poe2filter.com
+# Paste into: Custom Rules tab > Free-text Rules > "Insert At Top"
+# Build: maxroll.gg/poe2/planner/pf3po064 (Campaign, Mapping and
+#        Endgame variants, updated 20 Dec 2026 for 1.0)
+# Item names checked for PoE2 1.0 (20 Dec 2026)
+# Mythic colours (FilterBlade's Mythic style):
+#   ORANGE = best gear for this build (beam + sound)
+#   PURPLE = good gear for this build (short beam)
+#   BLUE   = okay gear for this build
+#   CYAN   = uniques, runes, gems and other items it wants;
+#            black text on cyan = the one it wants most
+# There are no Hide rules here, so this block can never hide a drop.
+# Filters cannot read a unique's name, only its base type. A cyan unique
+# means "could be the one you want", not "is".
+#=====================================================================
+
+#---------------------------------------------------------------------
+# 1. UNIQUES
+#---------------------------------------------------------------------
+
+# Endgame: Hyrri's Ire (Adorned Coat), Sine Aequo (Grand Manchettes,
+# drops from The Arbiter of Ash), Yoke of Suffering (Bloodstone Amulet)
+Show
+	Rarity Unique
+	BaseType == "Adorned Coat" "Grand Manchettes" "Bloodstone Amulet"
+	SetFontSize 45
+	SetTextColor 0 0 0 255
+	SetBorderColor 0 0 0 255
+	SetBackgroundColor 0 204 255 255
+	PlayAlertSound 6 300
+	PlayEffect Cyan
+	MinimapIcon 0 Cyan Star
+
+# Leveling: Blackheart (Iron Ring), Grip of Winter (Firm Bracers),
+# Surefooted Sigil (Jade Amulet), Wanderlust (Wrapped Sandals).
+# Endgame flask: Lavianga's Spirits (Gargantuan Mana Flask)
+Show
+	Rarity Unique
+	BaseType == "Iron Ring" "Firm Bracers" "Jade Amulet" "Wrapped Sandals" "Gargantuan Mana Flask"
+	SetFontSize 45
+	SetTextColor 0 204 255 255
+	SetBorderColor 0 204 255 255
+	SetBackgroundColor 20 20 0 255
+	PlayAlertSound 3 300
+	PlayEffect Cyan
+	MinimapIcon 0 Cyan Star
+
+#---------------------------------------------------------------------
+# 2. LINEAGE SUPPORT GEM AND RUNES NAMED IN THE PLANNER
+#---------------------------------------------------------------------
+
+# Arjun's Medal goes with Permafrost Bolts in the endgame
+Show
+	BaseType == "Arjun's Medal"
+	SetFontSize 45
+	SetTextColor 0 0 0 255
+	SetBorderColor 0 0 0 255
+	SetBackgroundColor 0 204 255 255
+	PlayAlertSound 6 300
+	PlayEffect Cyan
+	MinimapIcon 0 Cyan Kite
+
+# Greater Iron Rune (endgame armour), Idol of Sirrius (gloves),
+# Glacial Runes add cold damage to the crossbow
+Show
+	Class == "Augment"
+	BaseType == "Greater Iron Rune" "Perfect Iron Rune" "Greater Glacial Rune" "Perfect Glacial Rune" "Idol of Sirrius"
+	SetFontSize 45
+	SetTextColor 0 204 255 255
+	SetBackgroundColor 20 20 0 255
+	PlayAlertSound 2 300
+	PlayEffect Cyan Temp
+	MinimapIcon 1 Cyan Pentagon
+
+# Smaller runes only matter in the campaign
+Show
+	Class == "Augment"
+	BaseType == "Lesser Glacial Rune" "Glacial Rune" "Lesser Iron Rune" "Iron Rune"
+	AreaLevel <= 64
+	SetFontSize 45
+	SetTextColor 0 204 255 255
+	SetBackgroundColor 20 20 0 255
+	PlayAlertSound 2 300
+	PlayEffect Cyan Temp
+	MinimapIcon 1 Cyan Pentagon
+
+#---------------------------------------------------------------------
+# 3. CROSSBOWS (want: Physical Damage, flat Physical Damage,
+#    + Projectile levels, Attack Speed, Loads additional bolts)
+#---------------------------------------------------------------------
+
+# High-tier unidentified: always pick up and identify
+Show
+	UnidentifiedItemTier >= 3
+	Rarity Rare
+	Class == "Crossbows"
+	SetFontSize 45
+	SetTextColor 255 128 0 255
+	SetBorderColor 255 128 0 255
+	SetBackgroundColor 20 20 0 255
+	PlayAlertSound 1 300
+	PlayEffect Orange
+	MinimapIcon 0 Orange Diamond
+
+Show
+	UnidentifiedItemTier >= 4
+	Rarity Magic
+	Class == "Crossbows"
+	SetFontSize 45
+	SetTextColor 255 128 0 255
+	SetBorderColor 255 128 0 255
+	SetBackgroundColor 20 20 0 255
+	PlayAlertSound 1 300
+	PlayEffect Orange
+	MinimapIcon 0 Orange Diamond
+
+# Any rare crossbow through the campaign and early maps
+Show
+	Rarity Rare
+	Class == "Crossbows"
+	AreaLevel <= 74
+	SetFontSize 45
+	SetTextColor 163 53 238 255
+	SetBorderColor 163 53 238 255
+	SetBackgroundColor 20 20 0 255
+	PlayEffect Purple Temp
+	MinimapIcon 1 Purple Diamond
+
+# Magic crossbows in the campaign
+Show
+	Rarity Magic
+	Class == "Crossbows"
+	AreaLevel <= 64
+	SetFontSize 42
+	SetTextColor 0 112 221 255
+	SetBorderColor 0 112 221 255
+	SetBackgroundColor 20 20 0 255
+	MinimapIcon 2 Blue Diamond
+
+# Desolate Crossbow is the base the planner uses from mapping on
+Show
+	ItemLevel >= 80
+	Rarity Normal
+	BaseType == "Desolate Crossbow"
+	SetFontSize 45
+	SetTextColor 163 53 238 255
+	SetBorderColor 163 53 238 255
+	SetBackgroundColor 20 20 0 255
+	PlayEffect Purple Temp
+	MinimapIcon 1 Purple Diamond
+
+#---------------------------------------------------------------------
+# 4. EVASION ARMOUR (pure Evasion bases: Sorcery Ward and Deflection
+#    both scale with Evasion)
+#---------------------------------------------------------------------
+
+Show
+	UnidentifiedItemTier >= 4
+	Rarity Rare
+	Class == "Body Armours" "Helmets" "Gloves" "Boots"
+	BaseEvasion > 0
+	BaseArmour 0
+	BaseEnergyShield 0
+	SetFontSize 45
+	SetTextColor 255 128 0 255
+	SetBorderColor 255 128 0 255
+	SetBackgroundColor 20 20 0 255
+	PlayAlertSound 1 300
+	PlayEffect Orange
+	MinimapIcon 0 Orange Square
+
+Show
+	UnidentifiedItemTier >= 5
+	Rarity Magic
+	Class == "Body Armours" "Helmets" "Gloves" "Boots"
+	BaseEvasion > 0
+	BaseArmour 0
+	BaseEnergyShield 0
+	SetFontSize 45
+	SetTextColor 163 53 238 255
+	SetBorderColor 163 53 238 255
+	SetBackgroundColor 20 20 0 255
+	PlayEffect Purple Temp
+	MinimapIcon 1 Purple Square
+
+Show
+	UnidentifiedItemTier >= 3
+	Rarity Rare
+	Class == "Body Armours" "Helmets" "Gloves" "Boots"
+	BaseEvasion > 0
+	BaseArmour 0
+	BaseEnergyShield 0
+	SetFontSize 45
+	SetTextColor 163 53 238 255
+	SetBorderColor 163 53 238 255
+	SetBackgroundColor 20 20 0 255
+	PlayEffect Purple Temp
+	MinimapIcon 1 Purple Square
+
+# Any evasion rare through the campaign and early maps
+Show
+	Rarity Rare
+	Class == "Body Armours" "Helmets" "Gloves" "Boots"
+	BaseEvasion > 0
+	BaseArmour 0
+	BaseEnergyShield 0
+	AreaLevel <= 74
+	SetFontSize 42
+	SetTextColor 0 112 221 255
+	SetBorderColor 0 112 221 255
+	SetBackgroundColor 20 20 0 255
+	MinimapIcon 2 Blue Square
+
+# The planner's armour bases, for crafting
+Show
+	ItemLevel >= 80
+	Rarity Normal
+	BaseType == "Freebooter Cap" "Corsair Coat" "Polished Bracers" "Drakeskin Boots"
+	SetFontSize 42
+	SetTextColor 0 112 221 255
+	SetBorderColor 0 112 221 255
+	SetBackgroundColor 20 20 0 255
+	MinimapIcon 2 Blue Square
+
+# Armour / Evasion hybrids: Sorcery Ward counts Armour too, so only
+# the best ones, shown quietly
+Show
+	UnidentifiedItemTier >= 4
+	Rarity Rare
+	Class == "Body Armours" "Helmets" "Gloves" "Boots"
+	BaseEvasion > 0
+	BaseArmour > 0
+	BaseEnergyShield 0
+	SetFontSize 42
+	SetTextColor 0 112 221 255
+	SetBorderColor 0 112 221 255
+	SetBackgroundColor 20 20 0 255
+	MinimapIcon 2 Blue Square
+
+#---------------------------------------------------------------------
+# 5. JEWELLERY (want: Life, resistances, flat Cold or Physical damage
+#    on rings, Spirit and + Projectile levels on the amulet)
+#---------------------------------------------------------------------
+
+Show
+	UnidentifiedItemTier >= 4
+	Rarity Rare
+	Class == "Amulets" "Rings" "Belts"
+	SetFontSize 45
+	SetTextColor 255 128 0 255
+	SetBorderColor 255 128 0 255
+	SetBackgroundColor 20 20 0 255
+	PlayAlertSound 1 300
+	PlayEffect Orange
+	MinimapIcon 0 Orange Circle
+
+# The planner's bases: Amethyst Ring (chaos resistance), Bloodstone
+# Amulet (life), Plate Belt (armour for Sorcery Ward)
+Show
+	Rarity Rare
+	BaseType == "Amethyst Ring" "Bloodstone Amulet" "Plate Belt"
+	SetFontSize 45
+	SetTextColor 163 53 238 255
+	SetBorderColor 163 53 238 255
+	SetBackgroundColor 20 20 0 255
+	PlayEffect Purple Temp
+	MinimapIcon 1 Purple Circle
+
+Show
+	UnidentifiedItemTier >= 3
+	Rarity Rare
+	Class == "Amulets" "Rings" "Belts"
+	SetFontSize 45
+	SetTextColor 163 53 238 255
+	SetBorderColor 163 53 238 255
+	SetBackgroundColor 20 20 0 255
+	PlayEffect Purple Temp
+	MinimapIcon 1 Purple Circle
+
+# Any rare jewellery through the campaign and early maps
+Show
+	Rarity Rare
+	Class == "Amulets" "Rings" "Belts"
+	AreaLevel <= 74
+	SetFontSize 42
+	SetTextColor 0 112 221 255
+	SetBorderColor 0 112 221 255
+	SetBackgroundColor 20 20 0 255
+	MinimapIcon 2 Blue Circle
+
+#---------------------------------------------------------------------
+# 6. JEWELS (Emerald: want Evasion, Attack Speed, Attack Damage)
+#---------------------------------------------------------------------
+
+Show
+	Rarity Rare
+	Class == "Jewels"
+	BaseType == "Emerald"
+	SetFontSize 45
+	SetTextColor 255 128 0 255
+	SetBorderColor 255 128 0 255
+	SetBackgroundColor 20 20 0 255
+	PlayAlertSound 1 300
+	PlayEffect Orange
+	MinimapIcon 0 Orange Hexagon
+
+Show
+	Rarity Magic
+	Class == "Jewels"
+	BaseType == "Emerald"
+	SetFontSize 45
+	SetTextColor 163 53 238 255
+	SetBorderColor 163 53 238 255
+	SetBackgroundColor 20 20 0 255
+	PlayEffect Purple Temp
+	MinimapIcon 1 Purple Hexagon
+
+#---------------------------------------------------------------------
+# 7. HIGH-LEVEL UNCUT GEMS
+#---------------------------------------------------------------------
+
+Show
+	GemLevel >= 19
+	BaseType "Uncut Skill Gem" "Uncut Spirit Gem"
+	SetFontSize 45
+	SetTextColor 255 128 0 255
+	SetBorderColor 255 128 0 255
+	SetBackgroundColor 20 20 0 255
+	PlayAlertSound 1 300
+	PlayEffect Orange
+	MinimapIcon 0 Orange Cross
+
+#========= END OF PERMAFROST BOLT WITCHHUNTER RULES =================

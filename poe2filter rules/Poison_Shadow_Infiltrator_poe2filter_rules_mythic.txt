@@ -1,0 +1,395 @@
+#=====================================================================
+# POISON SHADOW / INFILTRATOR (p4wnyhof) - rules for poe2filter.com
+# Paste into: Custom Rules tab > Free-text Rules > "Insert At Top"
+# Build: mobalytics.gg/poe-2/profile/p4wnyhof/builds/
+#        1-0-poison-shadow-levelling-to-infiltrator-wip
+# Built from the guide's text and its "Level 90 Maxed Out" gear
+# (26 Dec 2026). Item names checked against NeverSink's filter for
+# patch 1.0.1+ (version 1.0.3b).
+#
+# Mythic colours (FilterBlade's Mythic style):
+#   ORANGE = best gear for this build (beam + sound)
+#   PURPLE = good gear for this build (short beam)
+#   BLUE   = okay gear for this build
+#   CYAN   = uniques, runes, essences and other items it wants;
+#            black text on cyan = the one it wants most
+# There are no Hide rules here, so this block can never hide a drop.
+# Filters cannot read a unique's name, only its base type. A cyan unique
+# means "could be the one you want", not "is".
+#=====================================================================
+
+#---------------------------------------------------------------------
+# 1. UNIQUES
+#---------------------------------------------------------------------
+
+# Coward's Legacy (Mail Belt): the guide's 7th damage layer, doubles
+# Viper Strike at level 90
+Show
+	Rarity Unique
+	BaseType == "Mail Belt"
+	SetFontSize 45
+	SetTextColor 0 0 0 255
+	SetBorderColor 0 0 0 255
+	SetBackgroundColor 0 204 255 255
+	PlayAlertSound 6 300
+	PlayEffect Cyan
+	MinimapIcon 0 Cyan Star
+
+# Snakebite (Spined Bracers), Morior Invictus (Grand Regalia, from the
+# Arbiter of Ash), Heart of the Well (Diamond jewel)
+Show
+	Rarity Unique
+	BaseType == "Spined Bracers" "Grand Regalia" "Diamond"
+	SetFontSize 45
+	SetTextColor 0 204 255 255
+	SetBorderColor 0 204 255 255
+	SetBackgroundColor 20 20 0 255
+	PlayAlertSound 3 300
+	PlayEffect Cyan
+	MinimapIcon 0 Cyan Star
+
+# Plain Spined Bracers and Mail Belts: Snakebite and Coward's Legacy are
+# the only uniques on them, so an Orb of Chance can make them
+Show
+	Rarity Normal
+	BaseType == "Spined Bracers" "Mail Belt"
+	SetFontSize 45
+	SetTextColor 0 204 255 255
+	SetBackgroundColor 20 20 0 255
+	PlayAlertSound 2 300
+	PlayEffect Cyan Temp
+	MinimapIcon 1 Cyan Star
+
+#---------------------------------------------------------------------
+# 2. RUNES, ESSENCES AND CRAFTING ITEMS NAMED IN THE GUIDE
+#---------------------------------------------------------------------
+
+# 50% reduced effect of Curses on you (body armour): cancels the Despair
+# curse from Coward's Legacy
+Show
+	BaseType == "Craiceann's Rune of Warding"
+	SetFontSize 45
+	SetTextColor 0 204 255 255
+	SetBackgroundColor 20 20 0 255
+	PlayAlertSound 2 300
+	PlayEffect Cyan Temp
+	MinimapIcon 1 Cyan Pentagon
+
+# Iron Runes add Physical Damage to daggers (physical makes poison stronger)
+Show
+	Class == "Augment"
+	BaseType == "Greater Iron Rune" "Perfect Iron Rune"
+	SetFontSize 45
+	SetTextColor 0 204 255 255
+	SetBackgroundColor 20 20 0 255
+	PlayAlertSound 2 300
+	PlayEffect Cyan Temp
+	MinimapIcon 1 Cyan Pentagon
+
+# Smaller Iron Runes only matter in the campaign
+Show
+	Class == "Augment"
+	BaseType == "Lesser Iron Rune" "Iron Rune"
+	AreaLevel <= 64
+	SetFontSize 45
+	SetTextColor 0 204 255 255
+	SetBackgroundColor 20 20 0 255
+	PlayAlertSound 2 300
+	PlayEffect Cyan Temp
+	MinimapIcon 1 Cyan Pentagon
+
+# The guide's dagger craft: Greater Essence of Abrasion, then Exalted
+# Orbs; Crimson Iron marks a bad mod to reroll it
+Show
+	BaseType == "Greater Essence of Abrasion" "Perfect Essence of Abrasion" "Crimson Iron"
+	SetFontSize 45
+	SetTextColor 0 204 255 255
+	SetBackgroundColor 20 20 0 255
+	PlayAlertSound 2 300
+	PlayEffect Cyan Temp
+	MinimapIcon 1 Cyan Hexagon
+
+Show
+	BaseType == "Lesser Essence of Abrasion" "Essence of Abrasion"
+	AreaLevel <= 64
+	SetFontSize 45
+	SetTextColor 0 204 255 255
+	SetBackgroundColor 20 20 0 255
+	PlayAlertSound 2 300
+	PlayEffect Cyan Temp
+	MinimapIcon 1 Cyan Hexagon
+
+# Emotions for the amulet anoints: Bond of the Viper (Ire, Ire, Disgust),
+# Defiance (Ire, Envy, Guilt), Crippling Toxins (Envy, Envy, Isolation)
+Show
+	BaseType == "Diluted Liquid Ire" "Diluted Liquid Guilt" "Liquid Envy" "Liquid Disgust" "Concentrated Liquid Isolation"
+	SetFontSize 45
+	SetTextColor 0 204 255 255
+	SetBackgroundColor 20 20 0 255
+	PlayAlertSound 2 300
+	PlayEffect Cyan Temp
+	MinimapIcon 1 Cyan Kite
+
+#---------------------------------------------------------------------
+# 3. DAGGERS (want: added Physical Damage, % increased Physical Damage,
+#    critical hit chance or attack speed, + Melee skill levels)
+#---------------------------------------------------------------------
+
+# High-tier unidentified: always pick up and identify
+Show
+	UnidentifiedItemTier >= 3
+	Rarity Rare
+	Class == "Daggers"
+	SetFontSize 45
+	SetTextColor 255 128 0 255
+	SetBorderColor 255 128 0 255
+	SetBackgroundColor 20 20 0 255
+	PlayAlertSound 1 300
+	PlayEffect Orange
+	MinimapIcon 0 Orange Diamond
+
+# High-tier magic daggers: good bases for the essence craft
+Show
+	UnidentifiedItemTier >= 4
+	Rarity Magic
+	Class == "Daggers"
+	SetFontSize 45
+	SetTextColor 255 128 0 255
+	SetBorderColor 255 128 0 255
+	SetBackgroundColor 20 20 0 255
+	PlayAlertSound 1 300
+	PlayEffect Orange
+	MinimapIcon 0 Orange Diamond
+
+# Any rare dagger through the campaign and early maps
+Show
+	Rarity Rare
+	Class == "Daggers"
+	AreaLevel <= 74
+	SetFontSize 45
+	SetTextColor 163 53 238 255
+	SetBorderColor 163 53 238 255
+	SetBackgroundColor 20 20 0 255
+	PlayEffect Purple Temp
+	MinimapIcon 1 Purple Diamond
+
+# Magic daggers in the campaign
+Show
+	Rarity Magic
+	Class == "Daggers"
+	AreaLevel <= 64
+	SetFontSize 42
+	SetTextColor 0 112 221 255
+	SetBorderColor 0 112 221 255
+	SetBackgroundColor 20 20 0 255
+	MinimapIcon 2 Blue Diamond
+
+# NeverSink's top four dagger bases, for crafting
+Show
+	ItemLevel >= 80
+	Rarity Normal Magic
+	BaseType == "Cinquedea" "Honed Dagger" "Plate Piercer" "Storm Dagger"
+	SetFontSize 45
+	SetTextColor 163 53 238 255
+	SetBorderColor 163 53 238 255
+	SetBackgroundColor 20 20 0 255
+	PlayEffect Purple Temp
+	MinimapIcon 1 Purple Diamond
+
+#---------------------------------------------------------------------
+# 4. TRAP FOR ACT 1 (Shrapnel Trap; Whirling Blades replaces it in Act 2)
+#---------------------------------------------------------------------
+
+Show
+	Rarity Magic Rare
+	Class == "Traps"
+	AreaLevel <= 16
+	SetFontSize 42
+	SetTextColor 0 112 221 255
+	SetBorderColor 0 112 221 255
+	SetBackgroundColor 20 20 0 255
+	MinimapIcon 2 Blue Triangle
+
+#---------------------------------------------------------------------
+# 5. ARMOUR (Evasion until Act 5, then Evasion / Energy Shield;
+#    want Life, resistances, Dexterity, movement speed on boots)
+#---------------------------------------------------------------------
+
+# Evasion / Energy Shield
+Show
+	UnidentifiedItemTier >= 4
+	Rarity Rare
+	Class == "Body Armours" "Helmets" "Gloves" "Boots"
+	BaseEvasion > 0
+	BaseEnergyShield > 0
+	BaseArmour 0
+	SetFontSize 45
+	SetTextColor 255 128 0 255
+	SetBorderColor 255 128 0 255
+	SetBackgroundColor 20 20 0 255
+	PlayAlertSound 1 300
+	PlayEffect Orange
+	MinimapIcon 0 Orange Square
+
+Show
+	UnidentifiedItemTier >= 3
+	Rarity Rare
+	Class == "Body Armours" "Helmets" "Gloves" "Boots"
+	BaseEvasion > 0
+	BaseEnergyShield > 0
+	BaseArmour 0
+	SetFontSize 45
+	SetTextColor 163 53 238 255
+	SetBorderColor 163 53 238 255
+	SetBackgroundColor 20 20 0 255
+	PlayEffect Purple Temp
+	MinimapIcon 1 Purple Square
+
+# Any Evasion / Energy Shield rare through the campaign and early maps
+Show
+	Rarity Rare
+	Class == "Body Armours" "Helmets" "Gloves" "Boots"
+	BaseEvasion > 0
+	BaseEnergyShield > 0
+	BaseArmour 0
+	AreaLevel <= 74
+	SetFontSize 42
+	SetTextColor 0 112 221 255
+	SetBorderColor 0 112 221 255
+	SetBackgroundColor 20 20 0 255
+	MinimapIcon 2 Blue Square
+
+# Pure Evasion
+Show
+	UnidentifiedItemTier >= 4
+	Rarity Rare
+	Class == "Body Armours" "Helmets" "Gloves" "Boots"
+	BaseEvasion > 0
+	BaseArmour 0
+	BaseEnergyShield 0
+	SetFontSize 45
+	SetTextColor 163 53 238 255
+	SetBorderColor 163 53 238 255
+	SetBackgroundColor 20 20 0 255
+	PlayEffect Purple Temp
+	MinimapIcon 1 Purple Square
+
+# Any pure Evasion rare through the campaign
+Show
+	Rarity Rare
+	Class == "Body Armours" "Helmets" "Gloves" "Boots"
+	BaseEvasion > 0
+	BaseArmour 0
+	BaseEnergyShield 0
+	AreaLevel <= 64
+	SetFontSize 42
+	SetTextColor 0 112 221 255
+	SetBorderColor 0 112 221 255
+	SetBackgroundColor 20 20 0 255
+	MinimapIcon 2 Blue Square
+
+# Magic Evasion boots in the campaign (chance of movement speed)
+Show
+	Rarity Magic
+	Class == "Boots"
+	BaseEvasion > 0
+	BaseArmour 0
+	AreaLevel <= 64
+	SetFontSize 42
+	SetTextColor 0 112 221 255
+	SetBorderColor 0 112 221 255
+	SetBackgroundColor 20 20 0 255
+	MinimapIcon 2 Blue Square
+
+#---------------------------------------------------------------------
+# 6. JEWELLERY (want: Life, resistances, Spirit on the amulet, flat
+#    Physical or a little Lightning damage to attacks on rings)
+#---------------------------------------------------------------------
+
+Show
+	UnidentifiedItemTier >= 4
+	Rarity Rare
+	Class == "Amulets" "Rings" "Belts"
+	SetFontSize 45
+	SetTextColor 255 128 0 255
+	SetBorderColor 255 128 0 255
+	SetBackgroundColor 20 20 0 255
+	PlayAlertSound 1 300
+	PlayEffect Orange
+	MinimapIcon 0 Orange Circle
+
+# Iron Rings: their built-in mod adds Physical damage to attacks
+Show
+	Rarity Rare
+	BaseType == "Iron Ring"
+	SetFontSize 45
+	SetTextColor 163 53 238 255
+	SetBorderColor 163 53 238 255
+	SetBackgroundColor 20 20 0 255
+	PlayEffect Purple Temp
+	MinimapIcon 1 Purple Circle
+
+Show
+	UnidentifiedItemTier >= 3
+	Rarity Rare
+	Class == "Amulets" "Rings" "Belts"
+	SetFontSize 45
+	SetTextColor 163 53 238 255
+	SetBorderColor 163 53 238 255
+	SetBackgroundColor 20 20 0 255
+	PlayEffect Purple Temp
+	MinimapIcon 1 Purple Circle
+
+# Any rare jewellery through the campaign and early maps
+Show
+	Rarity Rare
+	Class == "Amulets" "Rings" "Belts"
+	AreaLevel <= 74
+	SetFontSize 42
+	SetTextColor 0 112 221 255
+	SetBorderColor 0 112 221 255
+	SetBackgroundColor 20 20 0 255
+	MinimapIcon 2 Blue Circle
+
+#---------------------------------------------------------------------
+# 7. JEWELS (Emerald: Dexterity jewel with attack, physical and
+#    poison mods)
+#---------------------------------------------------------------------
+
+Show
+	Rarity Rare
+	Class == "Jewels"
+	BaseType == "Emerald"
+	SetFontSize 45
+	SetTextColor 163 53 238 255
+	SetBorderColor 163 53 238 255
+	SetBackgroundColor 20 20 0 255
+	PlayEffect Purple Temp
+	MinimapIcon 1 Purple Hexagon
+
+Show
+	Rarity Magic
+	Class == "Jewels"
+	BaseType == "Emerald"
+	SetFontSize 42
+	SetTextColor 0 112 221 255
+	SetBorderColor 0 112 221 255
+	SetBackgroundColor 20 20 0 255
+	MinimapIcon 2 Blue Hexagon
+
+#---------------------------------------------------------------------
+# 8. HIGH-LEVEL UNCUT GEMS
+#---------------------------------------------------------------------
+
+Show
+	GemLevel >= 19
+	BaseType "Uncut Skill Gem" "Uncut Spirit Gem"
+	SetFontSize 45
+	SetTextColor 255 128 0 255
+	SetBorderColor 255 128 0 255
+	SetBackgroundColor 20 20 0 255
+	PlayAlertSound 1 300
+	PlayEffect Orange
+	MinimapIcon 0 Orange Cross
+
+#========= END OF POISON SHADOW / INFILTRATOR RULES ==================

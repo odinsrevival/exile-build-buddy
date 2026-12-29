@@ -1,0 +1,4 @@
+# keep Windows line endings where the files have them (Notepad users), LF for code
+*.txt -text
+*.bat -text
+*.ico binary

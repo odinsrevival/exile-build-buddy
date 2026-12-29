@@ -1,0 +1,425 @@
+EXILE BUILD BUDDY  -  campaign route, XP tracker and upgrade checker for Path of Exile 2
+=====================================================================================
+
+A small window styled like an in-game panel that sits on top of the game.
+
+  ROUTE tab   Maxroll's 1.0 campaign walkthrough, zone by zone. It follows
+              you through the game log: a tick for zones you've done, an
+              arrow for where you are, a star for permanent rewards
+              (skill points, Spirit, resistances) and a blue diamond for free
+              gems. Click a zone or a reward to tick or untick it.
+  XP tab      How much XP you get in this zone, the area levels that give
+              full XP, and a bar chart around your level. The XP % also sits
+              in the title bar, and a warning appears when a zone costs XP.
+  SKILLS tab  The guide's skill gems and supports for where you are now
+              (by level and act), what's new since the last stage, and how
+              to play it. A banner tells you when that setup changes.
+  ITEM CHECK  Hover an item in the game, press Ctrl+C, and it tells you if
+              it's an upgrade over what you wear, for the build you picked.
+              Ctrl+Alt+C also shows each mod's tier and the open slots.
+
+  HEADS-UP    When you enter a zone, the card at the top says what to do
+              there, the rewards to pick up (click one to tick it), the gem
+              you're given and the next zone on the route.
+
+Builds included: Poison Shadow / Infiltrator, Poisonburst Arrow Pathfinder,
+Poisonburst Arrow Acolyte of Chayula, Permafrost Bolt Witchhunter,
+Explosive Bleed Master at Arms, Essence Drain Lich, Ice Nova Chronomancer.
+Add any other from a Maxroll guide, a Path of Building code or a build
+file (Mobalytics' Download Build File): click the build name, then
+"+ Add a build..." (see ADDING A BUILD further down).
+
+
+GETTING IT
+----------
+1. Go to github.com/odinsrevival/exile-build-buddy/releases/latest and
+   download Exile-Build-Buddy.exe.
+2. Put it in a folder of yours (Documents\Exile Build Buddy, say) and
+   double-click it. That one file is the whole program: the route, the
+   builds and the filter rules are inside it. Python isn't needed.
+
+Windows SmartScreen warns about each new version because the .exe isn't
+digitally signed ("Windows protected your PC"): click "More info", then
+"Run anyway". Some antivirus programs are suspicious of any home-built
+.exe; if yours removes it, run the Python files instead (below).
+
+Your settings, progress and added builds are kept in
+%APPDATA%\Exile Build Buddy (paste that into File Explorer's address bar to
+open it), not next to the .exe. So you can move the .exe, and updating it
+never touches them.
+
+Coming from the folder version (the zip with Build EXE.bat): put the new
+.exe in that old folder and start it once. It copies buddy_saves over to
+%APPDATA% by itself (the old folder is left as it was). After that the .exe
+can live anywhere, and the old folder can go.
+
+Running the Python files instead: on the GitHub page, Code > Download ZIP,
+then double-click python\exile_buddy.pyw (needs Python 3 from python.org).
+Run that way, everything stays in that folder (saves in buddy_saves\).
+python\Build EXE.bat builds your own .exe from them.
+
+
+UPDATES
+-------
+Settings > Updates shows your version. "Check for updates" asks GitHub for
+the newest one; if there is one, it lists what's new and offers "Update and
+restart": the buddy downloads the new .exe, checks it against the
+release's checksum, swaps it in for the old one and starts again. Your
+saves aren't touched. If Windows won't let it write to the .exe's folder
+(Program Files, say), move the .exe to a folder of yours.
+With "Check for a new version when it starts" ticked (the default), it
+asks GitHub at most once a day and shows a banner when there's a new
+version. Nothing downloads until you click Update and restart.
+
+
+IN THE GAME
+-----------
+Set the game to Windowed Fullscreen (Options > Graphics > Display Mode) so the
+window can stay on top.
+
+First start: it looks for Client.txt in the usual Steam and standalone
+folders. If it can't find it, Settings opens: click Browse and pick
+"Client.txt" in the "logs" folder inside your Path of Exile 2 install.
+
+Pick your character: Settings > click your character in "Characters in your
+game log" > Save. (Left empty, it follows whoever levelled up last, which
+picks the wrong one if you have several characters or play in a party.)
+
+Each character remembers its own build. The first time it sees a character,
+it picks the build made for that class (Sorceress -> Ice Nova, Shadow ->
+Poison Shadow, and so on) and says so in a banner. Pick another with the
+arrows beside the build name and that character keeps it.
+
+Removing builds: click the build name, then the x on a build's row, then
+"Remove?" to confirm. Any build can go except the last one.
+  * One that came with the buddy is only hidden. It moves to the Removed
+    section at the bottom of that list, where "bring back" puts it back.
+    Updating the buddy doesn't bring it back; it's kept in your settings.
+  * One you added is deleted from my_builds.txt in your saves folder.
+  If you were using the build you removed, the buddy switches to one for
+  your character's class (or the first in the list).
+
+
+THE WINDOW
+----------
+The look follows P4wny's PoE2 Companion: dark brown and gold, tabs
+across the top (Route, XP, Skills, Item check, and the gear for Settings).
+  * Drag the title bar to move it. It remembers where you left it.
+  * The four buttons at the top right:
+      the arrow   click-through on / off (the window's edge turns gold)
+      the circle  fold into a small orb that shows your XP %. Click the
+                  orb to unfold it; drag the orb to move it.
+      the dash    hide (Ctrl+Alt+B, the taskbar button or the tray icon
+                  brings it back)
+      the x       close (or right-click the taskbar button > Close window)
+  * Click the build name to pick a build, or use the arrows beside it.
+  * It hides itself when you switch away from the game (Settings to turn
+    that off).
+  * The window keeps one size (shorter on small screens). Lists that hold
+    more than fits scroll with the mouse wheel; a thin bar on their right
+    shows where you are.
+
+Hotkeys (change them in Settings, then restart):
+  Ctrl+Alt+B   show / hide
+  Ctrl+Alt+T   click-through on / off (clicks go to the game; the window
+               turns more see-through and its edge turns gold). While it's
+               on, the window's own buttons can't be clicked either: use
+               this hotkey or the tray icon to turn it off.
+  Ctrl+Alt+O   fold to the orb / unfold
+These were chosen so they don't clash with P4wny's companion. If another
+program already uses one, Settings tells you.
+
+Taskbar button (the gold diamond): it's there the whole time the buddy is
+running, like any app. Click it to bring the buddy up, even over another
+program; click it again while the buddy is in front to hide it. Alt+Tab
+lists it too. Right-click it > Close window quits. Show desktop (Win+D)
+doesn't hide the buddy.
+
+Tray icon (the gold diamond near the clock): left-click to show or hide;
+right-click for fold, click-through, Settings and Quit.
+
+
+USING IT
+--------
+Route tab
+  * The Act buttons show other acts.
+  * Gold-edged boxes: your build guide's notes for that act.
+  * Each zone has a number; HERE marks where you are, a green tick the
+    zones you've done. Green chips are free gems; brown chips with a star
+    are permanent rewards (click one to tick it).
+  * The list opens on the zone you're in (one zone above it at the top)
+    and follows you. Scroll it with the mouse wheel to look ahead; it
+    stays where you scrolled until you change zone or pick an act.
+  * The red box above the list counts rewards from earlier acts you
+    haven't ticked.
+  The game log only shows where you go, not which quests you finish, so
+  rewards are ticked by you. Zones tick themselves as you move on.
+  Acts 1-4 follow Maxroll's walkthrough (maxroll.gg, updated 12 Dec 2026).
+  Maxroll hasn't written Acts 5 and 6 yet, so those follow other 1.0 guides.
+
+Zone heads-up
+  * Each time you enter a zone on the route, a blue-edged box in the card
+    at the top says what to do there, the rewards it holds (a star until
+    you tick it: click it to tick it here), the gem you're given there and
+    where to go next. It's there on every tab, so you don't need the Route
+    tab open.
+  * When you move on to the next act with rewards still unticked in the
+    one you left, it says which.
+  * The x hides it until the next zone. Settings > "Zone heads-up" turns
+    it off.
+
+Skills tab
+  * The buttons at the top are the guide's stages (Levels 1-5, Level 6,
+    Act 1 ... Early endgame). Yours is highlighted; click another to look
+    ahead, then "Back to my stage".
+  * Each skill shows its supports. Gold = new in this stage, so you can see
+    what to change. "NEW" marks a skill you didn't use before.
+  * Rotation: how to play that stage.
+  * When you level up past a level the guide mentions, or reach a new
+    stage, a gold banner appears under your zone (and a gold dot on the
+    orb). Click it to open the Skills tab; the x closes it.
+  Every build has stages, taken from its guide. The note at the bottom
+  of the tab says which part of the guide they come from, and where
+  the guide didn't say when a setup starts, what I picked instead.
+
+XP tab
+  You get full XP while the area level is within 3 + 1 per 16 of your levels
+  of your own level; past that it drops quickly. Towns give none.
+
+Item check
+  1. Tell it what you wear, once: hover each worn item, press Ctrl+C, then
+     click the "Save as ..." button that appears.
+  2. From then on, Ctrl+C any item. It shows like an item tooltip with a
+     verdict (UPGRADE / SLIGHT UPGRADE / ABOUT THE SAME / WORSE / NOT FOR
+     THIS BUILD) and the biggest gains in green and losses in red.
+  * Rings (and the Shadow's two daggers) are compared with BOTH that you
+    wear. It shows the change against each one and says which one to
+    replace; that ring's "Save as" button is highlighted. If you've only
+    saved one ring, it compares with that one and reminds you to save the
+    other.
+  * If nothing happens after Ctrl+C, click "Check item".
+
+Mod tiers (Ctrl+Alt+C)
+  Copy a magic, rare or unique item with Ctrl+Alt+C instead of Ctrl+C (the
+  game's copy with mod details) and the Item check adds a Mods section:
+  * Each mod with its tier and P (prefix) or S (suffix), for example
+    "T1 S  +30 to Dexterity  ·  max". T1 is the best tier that kind of item
+    can have: T1 and T2 show in gold, T5 and lower fade.
+  * The % is how high the number rolled within its tier: 0% is the
+    lowest, "max" the highest. Fractured and desecrated mods say so.
+  * The head line counts the prefixes and suffixes, and the last lines say
+    how many are still open ("Room for 1 prefix and 1 suffix"), or that a
+    corrupted item can't be changed.
+  * Uniques show how well each mod rolled, and the average.
+  The verdict and score are the same either way. Saved gear can be copied
+  either way too.
+
+Buttons: Check item, Vendor regex (see below), My gear, Build info (guide
+link, uniques, and the Filter rules and Vendor regex links).
+At the bottom: "Build guide" opens the guide in your browser, "Maxroll
+route" opens Maxroll's campaign walkthrough.
+
+Vendor regex (for every build)
+  Opens the build's vendor searches, each with a Copy button. Paste one
+  in a vendor's search box (or your stash's) with Ctrl+V: items with at
+  least one of the stats it lists light up.
+  * "Hand-made for this build": the guide builds that have one show it
+    first.
+  * Weapons: only the build's weapon and off-hand types (for example
+    bows, quivers and daggers), with its weapon stats.
+  * Armour: only its armour types (an Evasion build skips Armour bases),
+    with its armour stats (movement speed, life, Spirit...).
+  * Jewellery: amulets, rings and belts.
+  The made ones come from the stats the build's item check values, most
+  important first, at most 8 each so not everything lights up, and only
+  stats that can roll on those item types. "Looks for" lists them. The
+  game takes at most 250 characters, so if one didn't fit it says so.
+
+Filter rules (for every build)
+  Build info > Filter rules. For poe2filter.com: Custom Rules tab >
+  Free-text Rules, paste, then Insert At Top. Show rules only, in the
+  Mythic colours, so they never hide a drop.
+  * The guide builds use their hand-made file from "poe2filter rules".
+  * A build you added gets one made from its weapon types, armour type
+    and uniques: uniques by base type, rares of its weapon and off-hand
+    types, the top-level crafting bases of those types, armour of its
+    types, jewellery, rare jewels and high-level uncut gems. It's made
+    again each time you open it (so it follows the build's updates) and
+    saved in the "filter rules" folder of your saves.
+  Copy rules puts the whole file on the clipboard; Open folder shows it.
+  The window also says what to pick on poe2filter.com's Presets tab, and
+  you do still need those: the rules only add highlights, while the
+  presets decide what the rest of the filter hides.
+  * Where you are: from your character's level (Early Campaign under 55,
+    Late Campaign 55+, Progressing Maps 70+, Early Endgame 80+, Late
+    Endgame 90+, Very Late Endgame 95+).
+  * Select your class: the build's class (Monk for an Acolyte, ...).
+  * Leveling Weapons & Off Hands and Leveling Armour: the build's weapon
+    and armour types. A class picks its usual ones (Monk: Quarterstaves),
+    and in the campaign other types are hidden, so set these if the
+    build uses others (a Poisonburst Acolyte: Bows, Quivers, Daggers).
+  Added builds' rules files list the same picks at the top.
+
+
+SAFETY
+------
+It only reads the game's log file (logs\Client.txt) and the clipboard, once,
+right after YOU press Ctrl+C on an item. It never presses keys or clicks for
+you, never reads game memory and never changes game files (filter rules
+are text you paste on poe2filter.com; it never touches the game's filter
+folder). It only writes to the clipboard when you click Copy. Its hotkeys
+only control its own window. It goes online for two things only:
+  * reading a build you ask for: a Maxroll or Path of Building link you
+    paste (Read build), or "Check for updates" on a build you added.
+    It downloads that one build.
+  * asking GitHub whether there's a newer buddy (Settings > Updates, or
+    the once-a-day check at start, which you can turn off there), and
+    downloading it when you click Update and restart.
+Neither has anything to do with the game. A build file (From a file) is
+only read: the buddy opens the files you pick, reads their text, and
+runs nothing from them. GGG never promises that any tool is allowed, so
+as with every overlay, use it at your own risk.
+
+Not affiliated with or endorsed by Grinding Gear Games. No game art or
+logos are used. The colours, layout and several ideas (the orb,
+click-through, the XP penalty view) come from P4wnyhof's open-source
+P4wny PoE2 Companion (MIT licence,
+github.com/P4wnyhof/p4wny-poe2-companion).
+
+
+ADDING A BUILD
+--------------
+From Maxroll or Path of Building (the easy way)
+  1. Copy one of these:
+     * a Maxroll guide's address (maxroll.gg/poe2/build-guides/...), or its
+       planner's: the small arrow box above the guide's gear, "Open in the
+       planner" (maxroll.gg/poe2/planner/...). The planner link is the sure
+       one; for a guide page the buddy looks for the planner in it.
+     * a Path of Building code: in Path of Building 2, Import/Export Build >
+       Generate > Copy. Or a pobb.in, poe.ninja, pob.codes or poe2db link.
+  2. In the buddy, click the build name > "+ Add a build from Path of
+     Building, Maxroll or a file", click Paste, then Read build. A link is
+     downloaded from that site; that's the only thing the buddy downloads.
+  3. Check the name, and when each part starts: write start, level 30,
+     act 3 or endgame, or skip to leave a part out. It guesses from the
+     names ("Campaign", "Act 3", "Mapping", "Min Max"...) and from Maxroll's
+     own start levels. Then Add build.
+  What it takes: class and ascendancy (so a character of that class picks
+  it), one Skills-tab stage per Maxroll planner variant (Campaign, Mapping,
+  ...) or PoB skill set, each skill's supports, Maxroll's rotations, the
+  uniques it uses, its armour type and weapon types. The item check values
+  the stats the guide asks for and that are on its gear, the way the
+  included guides value them; Build info lists them. PoB has no rotations,
+  and neither has level-up reminders, so those stay empty.
+  Gem, stat and base names for Maxroll come from python\game_names.txt,
+  made from Path of Building's game data (it also says which stats can
+  roll on which item types, for the vendor searches). A gem newer than
+  that list still shows, with a name made from its game id.
+  Added builds are kept in my_builds.txt in your saves folder (same format
+  as below), so updating the buddy keeps them. Remove one with the x next to
+  it in the build list (see "Removing builds" above).
+
+From a build file (Mobalytics, or the game's Build Planner)
+  Mobalytics pages can't be read from a link (pasting one tells you what to
+  do instead). Their build file has the whole guide, leveling included:
+  1. On the Mobalytics build page, click Download Build File. You get a zip
+     with one .build file per variant (Level 1 - 5, Act 1, ... Early
+     Endgame). If Mobalytics asks where to save it, the game's own folder
+     is Documents\My Games\Path of Exile 2\BuildPlanner (the game's Build
+     Planner shows files from there).
+  2. In the buddy: "+ Add a build..." > From a file, and pick the zip, or
+     some or all of the .build files (Ctrl+click picks several). The window
+     opens in that BuildPlanner folder if you have one, otherwise in
+     Downloads.
+  3. Each file becomes a stage. Check when each starts as above, then Add
+     build. An overview such as "General Guide" says skip (it repeats the
+     other stages); give it a start if you want it. When an "Act 1" comes
+     after "Level 1 - 5" and "Level 6", it starts at the level its skills
+     need (level 14 for the Ice Nova guide).
+  What it takes: class and ascendancy, each variant's skills and supports,
+  the uniques (with their base types, for the filter rules), weapon and
+  armour types from the gear, and the stats on the most finished
+  variant's gear for the item check. The files also say from which level a
+  skill can be used: a skill that joins partway through a stage shows
+  "from level 22" in the Skills tab, and a level-up reminder pops up then.
+  The passive tree and gear levels in the files aren't used.
+  Files from the game's own Build Planner (ones you made or saved there)
+  read the same way. Pick the files of one build at a time.
+  The Mobalytics "Path of Building Code" box (Copy Code) also works with
+  Paste, but it's the endgame setup only.
+
+Checking an added build for updates
+  Guides change after patches. Click "update" next to the build in the
+  build list (or Build info > Check for updates). The buddy reads the
+  build's link again and lists what changed: parts added or gone, skills
+  and supports, rotations, uniques, weapon and armour types, and the stats
+  the item check values. Nothing changes until you click Update build.
+  Your start points are kept for parts that are still there, and new
+  parts get a suggestion you can change. Characters using the build keep
+  it. A build added from a pasted code has no link to check: paste its
+  newest code (or a link) in that window instead. For a build from a
+  file, download the file again (that window's "Open the guide" opens the
+  page) and click From a file.
+  Updating rewrites that build in my_builds.txt, so changes you made there
+  by hand (like 'w' lines) are replaced by the guide's.
+
+By hand
+The included builds live in exile_buddy_data.txt, which is inside the .exe
+(and in the GitHub page's files). Your own go in my_builds.txt in your
+saves folder (%APPDATA%\Exile Build Buddy). To add one:
+1. Open exile_buddy_data.txt on the GitHub page and my_builds.txt in
+   Notepad (create it if it isn't there).
+2. Copy a whole build block, from its "[build ...]" line down to its
+   "regex =" line, into my_builds.txt.
+3. Give it a new one-word ID in the brackets, e.g. [build ice2], and
+   change the lines:
+     name     what the build list shows
+     guide    the guide's web address
+     filter   its poe2filter rules file (optional)
+     weapon   the weapon type exactly as the item's first line says it
+              when you Ctrl+C it ("Item Class: Staves" -> Staves).
+              Add "| 2" to use it only up to Act 2. One line per type.
+     offhand  the same for the off hand; weapon2 for weapon set 2
+     armour   es, ev, ar or a mix such as ar_es, ev_es (comma list).
+              Leave the line out to accept every armour type.
+     w STAT   how much each stat matters (bigger = more). The stat
+              names are the [stat ...] blocks at the top of the file.
+              Scale used by the other builds: life 0.5-1 per point,
+              resistance 0.8 per 1%, movement speed 3 per 1%,
+              + level of all spell skills 35 per level.
+     unique   Unique name | base type | why it matters
+     note     ACT | text   (ACT 0 = shown in every act)
+     regex    a hand-made vendor search (optional; the Vendor regex
+              window also makes its own from the w lines)
+     classes  e.g. "Sorceress, Chronomancer": new characters of that class
+              get this build automatically
+     reminder LEVEL | text   pops up when you reach that level
+     stage    WHEN | name    a stage of the skill setup; WHEN is start,
+              level N, act N or endgame. The lines after it belong to it:
+       skill    Skill | Support, Support | tag (e.g. weapon set 2)
+       rotation one step of how to play that stage
+     The Ice Nova build is a full example.
+4. Save, close the overlay and start it again, then pick the build in
+   the build list. Ctrl+C a few items; if a verdict feels off, raise or
+   lower that stat's w number.
+A stat that isn't in the [stat ...] list is ignored. You can add one: copy
+a [stat ...] block and change its label and the match line.
+
+HOW THE ITEM SCORE WORKS
+------------------------
+Each stat is worth some points per build (for the Shadow: 1 per life, 0.8 per
+1% elemental resistance, 2.5 per point of flat physical damage to attacks,
+30 per +1 melee skill level, 1 per physical DPS on a weapon). These are my
+rough reading of each guide, so treat the verdict as a quick hint. Change
+them for a build you added in my_builds.txt (the "w ..." lines under
+each [build ...]). The included builds' numbers are in exile_buddy_data.txt
+with the route, rewards and build notes.
+
+
+WHAT IT CAN'T DO
+----------------
+  * It doesn't know your passive tree, gems, attributes or rune sockets.
+  * It can't read your gear automatically, hence the one-time "Save as".
+  * Quest completion isn't in the game log, so rewards are ticked by hand.
+  * It was built and tested here with sample log lines and items, not in the
+    live game. Errors go to error_log.txt in your saves folder.

@@ -1,0 +1,1141 @@
+# =====================================================================
+# EXILE BUILD BUDDY - the route, rewards and builds the overlay reads.
+# You can edit this file in Notepad; restart the overlay afterwards.
+#
+# Format:
+#   # comment              blank lines are ignored
+#   [section]              starts a section
+#   key = value            keys can repeat (each line adds one entry)
+#
+# [stat KEY]   one stat the item checker understands
+#   label = how it is shown, e.g. "life"
+#   unit  = text after the number, e.g. "%" (optional)
+#   skip  = weapon     -> ignored on weapons (already in the weapon's DPS)
+#   skip  = localdef   -> ignored on items that show Armour / Evasion /
+#                         Energy Shield (already in those numbers)
+#   match = MULTIPLIER | REGEX
+#           REGEX is matched against one mod line, case-insensitive.
+#           One number in brackets ( ) = that number; two = their average.
+#           The result is multiplied by MULTIPLIER.
+#
+# [build ID]
+#   name, guide, filter      text shown in the overlay
+#   weapon  = Item Class [| last act]   main-hand weapon types
+#   offhand = Item Class [| last act]   off-hand types
+#   weapon2 = Item Class                weapon set 2 only (own slot)
+#   armour  = ar / ev / es / ar_ev / ar_es / ev_es / ar_ev_es (comma list)
+#   w STAT  = points per 1 of that stat (bigger = matters more)
+#             extra STATs: pdps, edps, cdps (weapon damage per second),
+#             def_ar, def_ev, def_es (the item's own defence numbers)
+#   unique  = Unique name | base type | why
+#   note    = ACT | text     (ACT 0 = always shown)
+#   regex   = vendor search text for the "Copy vendor regex" button
+#   classes = Class, Ascendancy       the overlay picks this build for a
+#                                     character of that class (as the log
+#                                     writes it), if no other build fits
+#   reminder = LEVEL | text           pops up when you reach that level
+#   skills_note = text                shown under the Skills tab
+#   stage = WHEN | name               a stage of the guide's skill setup.
+#           WHEN: start, level N, act N or endgame. The overlay shows the
+#           last stage you've reached; its skill and rotation lines follow.
+#   skill = Skill | Support, Support | tag (e.g. weapon set 2)
+#   rotation = one step of how to play that stage
+#
+# [campaign]
+#   act    = NUMBER | name | zone; zone; ...
+#   reward = id | act | zone | what to do | what you get
+# Rewards come from 1.0 campaign checklists (outputlag.com, games.gg,
+# Dec 2026) and Maxroll's 1.0 campaign walkthrough.
+#
+# [route]
+#   step = act | zone | flags | what to do | free item
+#   flags: town, opt (optional side zone), again (second visit)
+#   Acts 1-4 follow Maxroll's 1.0 campaign walkthrough (maxroll.gg,
+#   updated 12 Dec 2026). Maxroll hasn't written Acts 5-6 yet; those
+#   follow other 1.0 guides (gamertagmythras.com, outputlag.com).
+#   Notes are short summaries in my own words, not Maxroll's text.
+# =====================================================================
+
+# ---------------------------------------------------------------- stats
+[stat life]
+label = life
+match = 1 | ^\+(\d+) to maximum Life$
+
+[stat life_pct]
+label = increased max life
+unit = %
+match = 1 | ^(\d+)% increased maximum Life$
+
+[stat mana]
+label = mana
+match = 1 | ^\+(\d+) to maximum Mana$
+
+[stat mana_regen]
+label = mana regen
+unit = %
+match = 1 | ^(\d+)% increased Mana Regeneration Rate$
+
+[stat es]
+label = energy shield
+skip = localdef
+match = 1 | ^\+(\d+) to maximum Energy Shield$
+
+[stat es_pct]
+label = increased energy shield
+unit = %
+skip = localdef
+match = 1 | ^(\d+)% increased maximum Energy Shield$
+match = 1 | ^(\d+)% increased Energy Shield$
+
+[stat evasion]
+label = evasion
+skip = localdef
+match = 1 | ^\+(\d+) to Evasion Rating$
+
+[stat armour]
+label = armour
+skip = localdef
+match = 1 | ^\+(\d+) to Armour$
+
+[stat res]
+label = elemental res
+unit = %
+match = 1 | ^\+(\d+)% to (?:Fire|Cold|Lightning) Resistance$
+match = 2 | ^\+(\d+)% to (?:Fire|Cold|Lightning) and (?:Fire|Cold|Lightning) Resistances$
+match = 3 | ^\+(\d+)% to all Elemental Resistances$
+
+[stat chaos_res]
+label = chaos res
+unit = %
+match = 1 | ^\+(\d+)% to Chaos Resistance$
+
+[stat str]
+label = Strength
+match = 1 | ^\+(\d+) to (?:Strength|Strength and Dexterity|Strength and Intelligence|all Attributes)$
+
+[stat dex]
+label = Dexterity
+match = 1 | ^\+(\d+) to (?:Dexterity|Strength and Dexterity|Dexterity and Intelligence|all Attributes)$
+
+[stat int]
+label = Intelligence
+match = 1 | ^\+(\d+) to (?:Intelligence|Strength and Intelligence|Dexterity and Intelligence|all Attributes)$
+
+[stat spirit]
+label = Spirit
+match = 1 | ^\+(\d+) to Spirit$
+
+[stat move]
+label = movement speed
+unit = %
+match = 1 | ^(\d+)% increased Movement Speed$
+
+[stat phys_attacks]
+label = flat phys to attacks (avg)
+match = 1 | ^Adds (\d+) to (\d+) Physical Damage to Attacks$
+
+[stat fire_attacks]
+label = flat fire to attacks (avg)
+match = 1 | ^Adds (\d+) to (\d+) Fire Damage to Attacks$
+
+[stat cold_attacks]
+label = flat cold to attacks (avg)
+match = 1 | ^Adds (\d+) to (\d+) Cold Damage to Attacks$
+
+[stat light_attacks]
+label = flat lightning to attacks (avg)
+match = 1 | ^Adds (\d+) to (\d+) Lightning Damage to Attacks$
+
+[stat melee_lvl]
+label = to melee skill levels
+match = 1 | ^\+(\d+) to Level of all Melee Skills$
+
+[stat attack_lvl]
+label = to attack skill levels
+match = 1 | ^\+(\d+) to Level of all Attack Skills$
+
+[stat proj_lvl]
+label = to projectile skill levels
+match = 1 | ^\+(\d+) to Level of all Projectile Skills$
+
+[stat spell_lvl]
+label = to spell skill levels
+match = 1 | ^\+(\d+) to Level of all Spell Skills$
+
+[stat chaos_spell_lvl]
+label = to chaos spell levels
+match = 1 | ^\+(\d+) to Level of all Chaos Spell Skills$
+
+[stat cold_spell_lvl]
+label = to cold spell levels
+match = 1 | ^\+(\d+) to Level of all Cold Spell Skills$
+
+[stat cold_dmg]
+label = cold damage
+unit = %
+match = 1 | ^(\d+)% increased Cold Damage$
+
+[stat attack_speed]
+label = attack speed
+unit = %
+skip = weapon
+match = 1 | ^(\d+)% increased Attack Speed$
+
+[stat crit]
+label = crit chance
+unit = %
+skip = weapon
+match = 1 | ^(\d+(?:\.\d+)?)% increased Critical Hit Chance$
+match = 1 | ^(\d+(?:\.\d+)?)% increased Critical Hit Chance for Attacks$
+match = 1 | ^(\d+(?:\.\d+)?)% increased Critical Hit Chance for Spells$
+
+[stat crit_dmg]
+label = crit damage bonus
+unit = %
+match = 1 | ^(\d+)% increased Critical Damage Bonus$
+
+[stat phys_pct]
+label = increased physical damage
+unit = %
+skip = weapon
+match = 1 | ^(\d+)% increased (?:Global )?Physical Damage$
+
+[stat poison]
+label = poison
+unit = %
+match = 1 | ^(\d+)% increased Magnitude of Poison you inflict$
+match = 1 | ^(\d+)% chance to Poison on Hit$
+
+[stat bleed]
+label = bleeding
+unit = %
+match = 1 | ^(\d+)% increased Magnitude of Bleeding you inflict$
+match = 1 | ^(\d+)% chance to inflict Bleeding on Hit$
+
+[stat proj_dmg]
+label = projectile damage
+unit = %
+match = 1 | ^(\d+)% increased Projectile Damage$
+
+[stat spell_dmg]
+label = spell damage
+unit = %
+match = 1 | ^(\d+)% increased Spell Damage$
+
+[stat chaos_dmg]
+label = chaos damage
+unit = %
+match = 1 | ^(\d+)% increased Chaos Damage$
+
+[stat cast_speed]
+label = cast speed
+unit = %
+match = 1 | ^(\d+)% increased Cast Speed$
+
+[stat rarity]
+label = item rarity
+unit = %
+match = 1 | ^(\d+)% increased Rarity of Items found$
+
+# --------------------------------------------------------------- builds
+[build shadow]
+name = Poison Shadow / Infiltrator (p4wnyhof)
+classes = Shadow, Infiltrator
+guide = mobalytics.gg/poe-2/profile/p4wnyhof/builds/1-0-poison-shadow-levelling-to-infiltrator-wip
+filter = Poison_Shadow_Infiltrator_poe2filter_rules_mythic.txt
+weapon = Daggers
+weapon = Traps | 1
+offhand = Daggers
+armour = ev, ev_es
+armour_note = Evasion until Act 5, then Evasion / Energy Shield
+w life = 1
+w life_pct = 4
+w res = 0.8
+w chaos_res = 0.4
+w move = 3
+w spirit = 1.2
+w dex = 0.5
+w str = 0.15
+w int = 0.15
+w phys_attacks = 2.5
+w light_attacks = 0.8
+w fire_attacks = 0.2
+w cold_attacks = 0.2
+w melee_lvl = 30
+w attack_lvl = 25
+w attack_speed = 1.5
+w crit = 0.6
+w crit_dmg = 0.5
+w phys_pct = 0.8
+w poison = 1.5
+w pdps = 1
+w edps = 0.2
+w def_ev = 0.06
+w def_es = 0.12
+w evasion = 0.06
+w es = 0.12
+w rarity = 0.2
+unique = Coward's Legacy | Mail Belt | the guide's biggest damage boost at level 90
+unique = Snakebite | Spined Bracers | the guide's gloves (Spined Bracers can be chanced)
+unique = Morior Invictus | Grand Regalia | body armour from The Arbiter of Ash
+unique = Heart of the Well | Diamond | jewel
+note = 1 | Daggers from level 1. Shrapnel Trap is your Act 1 skill.
+note = 2 | Whirling Blades replaces Shrapnel Trap. Untick Traps on poe2filter.com.
+note = 4 | Dagger craft: Greater Essence of Abrasion, then Exalted Orbs. Crimson Iron marks a bad mod to reroll.
+note = 5 | Switch to Evasion / Energy Shield armour. Get a little lightning damage for Living Lightning II (ring or essence).
+note = 0 | Physical damage makes poison stronger; fire, cold and lightning don't.
+skills_note = Gems and supports: p4wnyhof's Mobalytics guide (work in progress, updated 27 Dec 2026), its Act 1 to Level 65 tabs. Rotations are the guide's own "How to play" notes, in my words. The guide's 75, 85 and 90 updates are reminders rather than stages.
+reminder = 65 | Guide's maps setup: move your Grand Heist points to Target: Cadigan's Forge and take Blasphemy with Repulsion (about 8 Chaos Orbs). See the Skills tab.
+reminder = 75 | Your 3rd ascendancy: The Grand Heist comes back. Bosses: turn Blasphemy off first.
+reminder = 85 | Your 4th ascendancy: Stolen Sight. The guide adds a Toxic Pustules dagger and puts Jagged Edge back in your Spirit.
+reminder = 90 | Guide's level 90 update: Herald of Plague replaces Jagged Edge, Grim Bargain is new, Heft goes on Viper Strike and Brutality II on Whirling Blades.
+stage = start | Act 1
+skill = Viper Strike | Escalating Poison, Brutality I
+skill = Shrapnel Trap | Brutality I, Rearm I
+skill = Shroud | Conceal, Volatile Shades
+skill = Jagged Edge | Prolonged Duration I | after the King in the Mists
+skill = Whispers of the Damned | Tireless
+skill = Pestilent Volley | Rapid Attacks I, Withering Touch | bosses only
+rotation = Packs: Shroud, then Viper Strike. Stabbing out of Shroud gives a big poison bonus.
+rotation = Bosses: three Shrapnel Traps at their feet, Shroud, then Viper Strike until the impales are gone. Repeat.
+stage = act 2 | Act 2
+skill = Whirling Blades | Ricochet I, Brutality II | replaces the trap
+skill = Viper Strike | Escalating Poison, Brutality II, Deadly Poison I | Deadly Poison with a Lesser Jeweller's Orb
+skill = Shroud | Conceal, Volatile Shades
+skill = Jagged Edge | Prolonged Duration I | Spirit 30
+skill = Whispers of the Damned | Tireless
+skill = Pestilent Volley | Rapid Attacks I, Withering Touch | bosses only
+skill = Beetle Swarm | | only with Beetle Bite boots
+rotation = Packs: Whirling Blades into Viper Strike, or just Shroud and Viper Strike.
+rotation = Bosses: Whirling Blades 1-3 times, Whispers of the Damned, Shroud, Viper Strike, Pestilent Volley. Repeat.
+rotation = Ascendancy: Infiltrator, Target: Maligaro's Workshop.
+stage = act 3 | Act 3
+skill = Viper Strike | Escalating Poison, Brutality II, Deadly Poison I | weapon set 1
+skill = Viper's Bite | Vampirism, Brutality II, Swift Affliction II | weapon set 1
+skill = Whirling Blades | Ricochet I, Fork, Brutality II | weapon set 2
+skill = Shroud | Conceal, Volatile Shades, Efficiency I | both sets
+skill = Whispers of the Damned | Tireless, Cooldown Recovery I
+skill = Jagged Edge | Prolonged Duration I | Spirit 30
+skill = Herald of Plague | | Spirit 30
+skill = Beetle Swarm | | only with Beetle Bite boots
+rotation = Packs: Whirling Blades into Viper Strike, or Shroud and Viper Strike.
+rotation = Bosses: Whirling Blades 1-3 times (stand near walls so they bounce), Whispers of the Damned, Shroud, then Viper Strike to pop the impales and Viper's Bite. Repeat if needed.
+rotation = Viper's Bite takes Pestilent Volley's place and makes your poison Necrotic (no stack limit).
+rotation = Ascendancy: The Grand Heist. Squishy? More evasion on your gear.
+stage = act 4 | Act 4
+skill = Viper Strike | Escalating Poison, Brutality II, Deadly Poison II | weapon set 1
+skill = Viper's Bite | Swift Affliction II, Brutality II, Vampirism | weapon set 1
+skill = Whirling Blades | Ricochet II, Fork, Brutality II | weapon set 2
+skill = Shroud | Conceal, Volatile Shades, Efficiency I
+skill = Whispers of the Damned | Tireless, Cooldown Recovery I
+skill = Jagged Edge | Prolonged Duration I
+skill = Herald of Plague
+skill = Blade Vortex | Excision, Overchannel | optional
+rotation = Same as Act 3. Craft new daggers now (Greater Essence of Abrasion, then Exalted Orbs; see the guide's Gear notes).
+rotation = Blade Vortex eats the poisoned impales left on corpses; the guide says Shroud then Viper Strike is still faster.
+stage = act 5 | Acts 5-6
+skill = Viper Strike | Escalating Poison, Brutality II, Deadly Poison II | weapon set 1
+skill = Viper's Bite | Ancestral Call II, Swift Affliction II, Brutality II, Deadly Poison II | weapon set 1
+skill = Whirling Blades | Ricochet II, Brutality II, Fork | weapon set 2
+skill = Shroud | Conceal, Volatile Shades, Efficiency II | Shroud uses a lot of mana
+skill = Whispers of the Damned | Tireless, Cooldown Recovery I
+skill = Herald of Plague
+skill = Jagged Edge | Prolonged Duration I
+skill = Ghost Dance | Cooldown Recovery II
+skill = Blade Vortex | Excision, Overchannel | optional
+rotation = Packs: Whirling Blades into Viper Strike, or Shroud and Viper Strike.
+rotation = Bosses: Whirling Blades 1-3 times, Whispers of the Damned, Shroud, Viper Strike, Viper's Bite. Repeat.
+rotation = Switch to evasion / energy shield gear and passives (Spectral Ward) now.
+stage = level 65 | Level 65 maps
+skill = Viper Strike | Escalating Poison, Brutality II, Deadly Poison II
+skill = Viper's Bite | Chaos Mastery, Swift Affliction II, Brutality II, Deadly Poison II
+skill = Whirling Blades | Ricochet II, Chain III, Heft, Fork
+skill = Shroud | Conceal, Second Wind III, Efficiency II
+skill = Blasphemy | Repulsion, Living Lightning II | Cadigan's Forge removes its cost
+skill = Remnants of Kalguur | Harmonic Remnants II, Remnant Potency I | comes with Cadigan's Forge
+skill = Ghost Dance | Cooldown Recovery II
+skill = Blade Vortex | Excision, Overchannel, Rapid Attacks II | optional
+rotation = Packs: walk in with Blasphemy on and throw Whirling Blades; Viper Strike anything that survives.
+rotation = Bosses: turn Blasphemy OFF first (its Living Lightning eats the impales Viper Strike needs), then Whirling Blades, Shroud, Viper Strike, Viper's Bite. Turn Blasphemy back on after.
+rotation = Living Lightning needs a little lightning damage to attacks (a ring or an essence).
+regex = "dagg|s: (am|ri|be)|on rating: \d" "d ph|ds .+ph|ng damage to a|(ee|ck) sk|% i.+mov|um life|spiri|o (dex|all a)|of poi|um ene|n and en"
+
+[build pathfinder]
+name = Poisonburst Arrow Pathfinder (Maxroll)
+classes = Ranger, Pathfinder
+guide = maxroll.gg/poe2/build-guides/poisonburst-arrow-pathfinder
+filter = PB_Pathfinder_poe2filter_rules_mythic.txt
+weapon = Bows
+offhand = Quivers
+armour = ev, ev_es
+armour_note = Evasion or Evasion / Energy Shield (pure ES helmet only after Subterfuge Mask)
+w life = 1
+w life_pct = 4
+w res = 0.8
+w chaos_res = 0.4
+w move = 3
+w spirit = 1.2
+w dex = 0.5
+w int = 0.2
+w str = 0.1
+w phys_attacks = 2
+w light_attacks = 0.4
+w cold_attacks = 0.4
+w fire_attacks = 0.4
+w proj_lvl = 30
+w attack_lvl = 25
+w attack_speed = 1.5
+w crit = 0.6
+w crit_dmg = 0.4
+w phys_pct = 0.8
+w poison = 1.5
+w proj_dmg = 0.8
+w pdps = 1
+w edps = 0.3
+w cdps = 0.5
+w def_ev = 0.06
+w def_es = 0.1
+w evasion = 0.06
+w es = 0.1
+w rarity = 0.2
+unique = Plaguefinger | Gauze Wraps | core gloves
+unique = Slivertongue | Zealot Bow | core bow
+unique = Voltaxic Rift | Fanatic Bow | core bow
+unique = Cadiro's Gambit | Primed Quiver | endgame quiver
+unique = Ryslatha's Coil | Ornate Belt | endgame belt
+note = 0 | Bows: high physical damage, + projectile skill levels, attack speed, crit.
+note = 0 | Visceral Quiver gives extra crit for the physical setup.
+skills_note = Gems and supports: Crouching_Tuna's Maxroll guide (updated 23 Dec 2026), its Campaign steps (levels 1-22, 22-35, 35+) and its Maps setup. Rotations follow the guide's own notes and its clear / single-target order, in my words. The guide switches to poison once your first Trial of the Sekhemas gives you Overwhelming Toxicity; its step for that starts at level 22.
+reminder = 22 | Once your first Trial of the Sekhemas gives you Overwhelming Toxicity: switch to the poison setup (Gas Arrow, Toxic Growth, Poisonburst Arrow). Respec your passive tree and use a bow with high physical damage. See the Skills tab.
+reminder = 35 | Upgrade to Deadly Poison II on Poisonburst Arrow and add Long Fuse I to Toxic Growth.
+reminder = 39 | Slivertongue can be worn from level 39; the guide recommends buying one if you can.
+stage = start | Levels 1-22
+skill = Lightning Arrow | Chain I
+skill = Lightning Rod | Multishot I, Elemental Armament I
+skill = Frost Bomb
+skill = Stormcaller Arrow | Multishot I, Elemental Armament I
+skill = Herald of Thunder | Elemental Armament I
+rotation = Lightning Rod first, then Lightning Arrow into the same spot.
+rotation = Tougher enemies: Frost Bomb on them first for Exposure.
+rotation = Once you have Herald of Thunder, Stormcaller Arrow becomes a strong option too.
+stage = level 22 | Levels 22-35
+skill = Poisonburst Arrow | Bursting Plague, Multishot II
+skill = Toxic Growth | Concentrated Area, Deadly Poison I
+skill = Vine Arrow | Prolonged Duration II, Overabundance II
+skill = Gas Arrow | Persistent Ground I, Encroaching Ground
+skill = Despair | Heightened Curse, Focused Curse
+skill = Herald of Plague
+skill = Wind Dancer | Surprise Attack, Maim
+skill = Withering Presence | Prolonged Duration II
+rotation = Packs: Poisonburst Arrow. Toxic Growth on tanky rares.
+rotation = Bosses: Vine Arrow before the fight, Despair as it appears, keep Gas Arrow's clouds up, then spam Toxic Growth.
+rotation = Toxic Growth works best on an enemy already standing in a gas cloud: the pods detonate for a big burst.
+rotation = Gas Arrow costs a lot of mana: use the best Mana Flask you have, and look for mana on kill.
+stage = level 35 | Level 35+
+skill = Poisonburst Arrow | Bursting Plague, Multishot II, Deadly Poison II
+skill = Toxic Growth | Concentrated Area, Deadly Poison I, Long Fuse I
+skill = Vine Arrow | Prolonged Duration II, Overabundance II
+skill = Gas Arrow | Persistent Ground I, Encroaching Ground
+skill = Despair | Heightened Curse, Focused Curse
+skill = Herald of Plague
+skill = Wind Dancer | Surprise Attack, Maim
+skill = Withering Presence | Prolonged Duration II
+rotation = Packs: Poisonburst Arrow. With Herald of Plague and Bursting Plague the poison spreads through the pack; Toxic Growth only for tanky rares.
+rotation = Bosses: Vine Arrow before the fight, Despair as it appears, keep Gas Arrow's clouds up, then spam Toxic Growth.
+stage = endgame | Maps
+skill = Poisonburst Arrow | Deadly Poison II, Bursting Plague, Multishot II, Volt
+skill = Toxic Growth | Arakaali's Lust, Long Fuse II, Deadly Poison II, Concentrated Area
+skill = Vine Arrow | Prolonged Duration II, Overabundance II, Magnified Area II, Swift Affliction II
+skill = Gas Arrow | Persistent Ground III, Encroaching Ground, Deadly Poison II, Prolonged Duration II
+skill = Despair | Heightened Curse, Chaos Mastery, Ritualistic Curse, Focused Curse
+skill = Ghost Dance | Uhtred's Omen, Cooldown Recovery II
+skill = Wind Dancer | Blinding Potency, Maim, Life Leech III
+skill = Herald of Plague | Chaos Mastery, Clarity II
+skill = Withering Presence | Prolonged Duration II, Chaos Mastery
+skill = Acidic Concoction | Persistent Ground II, Encroaching Ground, Deadly Poison II, Prolonged Duration II | ascendancy skill
+rotation = Packs: Poisonburst Arrow; Herald of Plague and Bursting Plague carry it through the pack. Toxic Growth on tanky rares.
+rotation = Bosses: Vine Arrow before the fight, Despair as it appears (not needed while mapping), Gas Arrow clouds, then spam Toxic Growth.
+rotation = Toxic Growth's pustules explode once Gas Arrow or Poisonburst Arrow poisons them; extra arrows stack more poisons on them.
+rotation = With Rigwald's Ferocity: lock the weapon to the off-hand and set Poisonburst Arrow to weapon set 2 in the gem panel (the guide's tip).
+
+[build acolyte]
+name = Poisonburst Arrow Acolyte of Chayula (Maxroll)
+classes = Monk, Acolyte of Chayula
+guide = maxroll.gg/poe2/build-guides/poisonburst-arrow-acolyte-of-chayula-build-guide
+filter = PB_Acolyte_poe2filter_rules_mythic.txt
+weapon = Bows
+offhand = Quivers
+weapon2 = Daggers
+armour = ev, ev_es
+armour_note = Evasion or Evasion / Energy Shield (pure ES helmet for Subterfuge Mask in maps)
+w life = 1
+w life_pct = 4
+w res = 0.8
+w chaos_res = 0.4
+w move = 3
+w spirit = 1.2
+w dex = 0.5
+w int = 0.3
+w str = 0.1
+w phys_attacks = 2
+w light_attacks = 0.4
+w cold_attacks = 0.4
+w fire_attacks = 0.4
+w proj_lvl = 30
+w attack_lvl = 25
+w attack_speed = 1.5
+w crit = 0.6
+w crit_dmg = 0.4
+w phys_pct = 0.8
+w poison = 1.5
+w proj_dmg = 0.8
+w pdps = 1
+w edps = 0.3
+w cdps = 0.5
+w def_ev = 0.06
+w def_es = 0.1
+w evasion = 0.06
+w es = 0.1
+w rarity = 0.2
+unique = Splinterheart | Recurve Bow | early bow
+unique = Plaguefinger | Gauze Wraps | early gloves
+note = 0 | Off-hand daggers (weapon set 2) are for Shroud: want Intelligence and attack speed.
+skills_note = Gems and supports: Goratha's Maxroll guide (updated 27 Dec 2026), its Campaign and Mapping setups. The guide gives one campaign setup; it's split at level 14 here because that's when the guide says Toxic Growth comes in. Rotations follow the guide's own notes, in my words. The guide says Lightning Arrow is an easier alternative until level 14.
+reminder = 14 | Toxic Growth is available: your single-target skill. Link Concentrated Area and use it with Gas Arrow. See the Skills tab.
+stage = start | Levels 1-13
+skill = Poisonburst Arrow | Bursting Plague, Escalating Poison
+skill = Contagion | | early Act 1 only
+skill = Plague Bearer | Magnified Area I, Chaos Mastery | first Spirit gem
+skill = Vine Arrow | Prolonged Duration I, Swift Affliction I, Deliberation
+skill = Shroud | Rapid Attacks I, Conceal | dagger in the off-hand
+rotation = Packs: Poisonburst Arrow until Plague Bearer reaches 100%, then use Plague Bearer's active. Contagion helps early in Act 1.
+rotation = Tougher packs and bosses: add Vine Arrow and keep shooting.
+rotation = Shroud is for getting around: use the fastest dagger you can find.
+stage = level 14 | Level 14+
+skill = Toxic Growth | Concentrated Area, Escalating Poison, Deadly Poison II, Long Fuse I
+skill = Gas Arrow | Deadly Poison I, Persistent Ground I, Encroaching Ground
+skill = Poisonburst Arrow | Bursting Plague, Escalating Poison
+skill = Vine Arrow | Prolonged Duration I, Swift Affliction I, Deliberation
+skill = Plague Bearer | Magnified Area I, Chaos Mastery
+skill = Herald of Plague | | second Spirit gem
+skill = Wind Dancer
+skill = Blasphemy | Despair | when you have Spirit on gear (needs Intelligence)
+skill = Into the Breach | Harmonic Remnants II, Abundant Remnants II, Remnant Potency | from your first Trial
+skill = Shroud | Rapid Attacks I, Conceal
+rotation = Packs: spam Poisonburst Arrow; Plague Bearer's active at 100%. Early on, weave in Vine Arrow and Toxic Growth for magic packs.
+rotation = Bosses: Vine Arrow, then Gas Arrow, then Toxic Growth.
+rotation = When Plague Bearer reaches 100%, use its active; then alternate Toxic Growth and Plague Bearer, refreshing Gas Arrow as needed.
+stage = endgame | Mapping
+skill = Archon of Chayula | Prolonged Duration II, Magnified Area II, Withering Touch, Corrosion | last Trial, after Tul and Esh
+skill = Into the Breach | Harmonic Remnants II, Remnant Potency, Abundant Remnants II, Khatal's Rejuvenation
+skill = Poisonburst Arrow | Bursting Plague, Escalating Poison, Deadly Poison II, Fork, Swift Affliction II
+skill = Toxic Growth | Concentrated Area, Escalating Poison, Deadly Poison II, Long Fuse II, Arakaali's Lust
+skill = Vine Arrow | Prolonged Duration II, Deliberation, Swift Affliction II, Magnified Area II, Stoicism II
+skill = Gas Arrow | Deadly Poison II, Encroaching Ground, Persistent Ground II, Prolonged Duration II
+skill = Plague Bearer | Chaos Mastery, Astral Projection, Deadly Poison II, Exploit Weakness, Magnified Area II
+skill = Herald of Plague | Chaos Mastery
+skill = Wind Dancer | Maim, Blinding Potency, Life Leech III
+skill = Ghost Dance | Cooldown Recovery II | when you have the Spirit
+skill = Shroud | Rapid Attacks II, Conceal, Beguiling Shades, Rage III | weapon set 2
+rotation = Packs: Poisonburst Arrow, Plague Bearer's active at 100%, and Archon of Chayula when it's ready.
+rotation = Bosses: Archon of Chayula whenever it's available (it needs Glory, about a second of attacking), Vine Arrow a few times, then Toxic Growth every other attack.
+rotation = Alternate Toxic Growth and Plague Bearer. The Archon's tornadoes pop the Toxic Growth pods as they appear.
+rotation = Archon of Chayula can't be used again for 20 seconds after it ends. You unlock it by killing Tul and Esh in the endgame Breach questline.
+rotation = Weapon set 1 holds everything except Shroud and Despair (the guide's maps setup).
+regex = "s: (bo|qui|da|am|ri|be|gl|he)" "d ph|ds .+da|ile sk|k sp|% i.+mov|al arr|spiri|resi" "d ph|ds .+da|ile sk|k sp|% i.+mov|al arr|spiri|m life|o (all a|d|int)" "d ph|ds .+da|ile sk|k sp|% i.+mov|al arr|spiri|[gd]: \d|s: (am|ri|be)"
+
+[build witchhunter]
+name = Permafrost Bolt Witchhunter (aer0)
+classes = Mercenary, Witchhunter
+guide = maxroll.gg/poe2/planner/pf3po064
+filter = Witchhunter_PermafrostBolt_poe2filter_rules_mythic.txt
+weapon = Crossbows
+armour = ev
+armour_note = Pure Evasion: Sorcery Ward and Deflection both scale with Evasion
+w life = 1
+w life_pct = 4
+w res = 0.8
+w chaos_res = 0.4
+w move = 3
+w spirit = 1.2
+w dex = 0.5
+w str = 0.3
+w phys_attacks = 2
+w cold_attacks = 1.5
+w light_attacks = 0.3
+w fire_attacks = 0.3
+w proj_lvl = 30
+w attack_lvl = 25
+w attack_speed = 1.5
+w crit = 0.5
+w crit_dmg = 0.4
+w phys_pct = 0.8
+w proj_dmg = 0.8
+w pdps = 1
+w edps = 0.6
+w def_ev = 0.07
+w evasion = 0.07
+w rarity = 0.2
+unique = Blackheart | Iron Ring | levelling ring
+unique = Grip of Winter | Firm Bracers | levelling gloves
+unique = Surefooted Sigil | Jade Amulet | levelling amulet
+unique = Wanderlust | Wrapped Sandals | levelling boots
+unique = Hyrri's Ire | Adorned Coat | endgame body armour
+unique = Sine Aequo | Grand Manchettes | endgame gloves (The Arbiter of Ash)
+unique = Yoke of Suffering | Bloodstone Amulet | endgame amulet
+note = 0 | Crossbows: physical damage, flat physical, + projectile levels, attack speed, extra bolts.
+skills_note = Gems and supports: aer0's Maxroll planner (updated 23 Dec 2026), its Early Campaign, Late Campaign and Mapping setups. Rotations are the planner's own clear and bossing notes, in my words. The planner doesn't say when Late Campaign starts; here it's Act 3 (your ascendancy's Sorcery Ward is in it, so do your first Trial before then).
+stage = start | Early campaign
+skill = Permafrost Bolts | Ice Bite I, Elemental Armament I
+skill = Fragmentation Rounds | Elemental Armament I, Concentrated Area
+skill = Explosive Grenade | Multishot I, Magnified Area I
+skill = Herald of Ash | Magnified Area I, Swift Affliction I | first Spirit gem
+rotation = Packs: Permafrost Bolts to freeze them, then Fragmentation Rounds into the frozen ones. Early on you need both to clear a pack.
+rotation = Fragmentation Rounds only works on frozen enemies, but it pierces: one frozen monster in the pack is enough.
+rotation = Bosses: drop Explosive Grenades just before they appear, then freeze with Permafrost Bolts and blast with Fragmentation Rounds. Grenades in between while the freeze recovers.
+stage = act 3 | Late campaign
+skill = Permafrost Bolts | Ice Bite I, Elemental Armament II, Freeze, Close Combat I | weapon set 1
+skill = Fragmentation Rounds | Elemental Armament I, Cold Attunement, Deliberation, Close Combat I | weapon set 2
+skill = Explosive Grenade | Multishot I, Magnified Area I, Elemental Armament I, Adhesive Grenades II | weapon set 2
+skill = Freezing Mark | Charged Mark, Mark of Siphoning II
+skill = Herald of Ash | Magnified Area I, Elemental Armament I
+skill = Herald of Ice | Magnified Area II, Elemental Armament I, Cold Attunement | weapon set 1
+skill = Shard Scavenger | Prolonged Duration I | weapon set 2
+skill = Wind Dancer
+skill = Sorcery Ward | Cold Mastery, Clarity I | ascendancy
+rotation = Packs: Permafrost Bolts, then Fragmentation Rounds on whatever is frozen. Rares must be frozen before Fragmentation Rounds finishes them.
+rotation = Bosses: Explosive Grenade before they appear, Freezing Mark once they can be hit, Permafrost Bolts until frozen, then Fragmentation Rounds (a freeze can be used three times on a unique boss).
+rotation = While the boss resists the next freeze, throw a few Grenades, then go back to Permafrost Bolts.
+rotation = Weapon swap: lock your crossbow to both sets, then Permafrost Bolts and Herald of Ice on set 1, Fragmentation Rounds, Grenade and Shard Scavenger on set 2. Put Crossbow Shot I and II on separate keys so you never reload by hand.
+rotation = Shard Scavenger reloads you and gives back a grenade use each time you fire Fragmentation Rounds.
+stage = endgame | Maps
+skill = Permafrost Bolts | Ice Bite II, Elemental Armament II, Close Combat II, Rapid Attacks II, Projectile Acceleration | weapon set 1
+skill = Fragmentation Rounds | Elemental Armament II, Cold Attunement, Concentrated Area, Deliberation, Elemental Focus | weapon set 2
+skill = Explosive Grenade | Multishot II, Elemental Armament II, Close Combat II, Deliberation, Elemental Penetration | weapon set 2
+skill = Freezing Mark | Mark of Siphoning II, Charged Mark, Lightning Exposure, Efficiency II
+skill = Herald of Ash | Magnified Area II, Fire Mastery, Elemental Armament II, Fire Attunement
+skill = Herald of Ice | Cold Attunement, Elemental Armament II, Elemental Focus, Magnified Area II | weapon set 1
+skill = Shard Scavenger | Prolonged Duration II, Physical Mastery | weapon set 2
+skill = Wind Dancer | Pin, Pinned, Knockback
+skill = Sorcery Ward | Cold Mastery, Clarity I | ascendancy
+rotation = Packs: Permafrost Bolts. Once your damage is high enough they clear on their own; keep Fragmentation Rounds for rares and frozen stragglers.
+rotation = Bosses: Explosive Grenade before they appear, Freezing Mark, Permafrost Bolts until frozen, then Fragmentation Rounds.
+rotation = While the boss resists the next freeze, throw a few Grenades, then go back to Permafrost Bolts.
+rotation = Both crossbow skills spread their shots, so stand close (that's what Close Combat is for).
+
+[build maa]
+name = Explosive Bleed Master at Arms (p4wnyhof)
+classes = Duelist, Master at Arms
+guide = mobalytics.gg/poe-2/profile/p4wnyhof/builds/1-0-explosive-bleed-master-at-arms-duelist
+filter = Bleed_MasterAtArms_poe2filter_rules_mythic.txt
+weapon = Two Hand Swords
+weapon = One Hand Swords | 2
+offhand = One Hand Swords | 2
+armour = ar
+armour_note = Pure Armour (Strength) bases
+w life = 1.1
+w life_pct = 4
+w res = 0.8
+w chaos_res = 0.4
+w move = 3
+w spirit = 1
+w str = 0.6
+w dex = 0.2
+w phys_attacks = 2
+w melee_lvl = 30
+w attack_lvl = 25
+w attack_speed = 1.2
+w crit = 0.3
+w phys_pct = 0.8
+w bleed = 1.5
+w pdps = 1
+w edps = 0.1
+w def_ar = 0.06
+w armour = 0.06
+w rarity = 0.2
+unique = Ryslatha's Coil | Ornate Belt | the one unique the build really wants
+unique = Beetlebite | Threaded Shoes | drops in Act 2 (can be chanced)
+unique = Beira's Anguish | Dousing Charm | charm
+note = 1 | Acts 1-2: two One Hand Swords in weapon set 1 for Parry.
+note = 3 | From Act 3: Two Hand Sword with the highest physical damage.
+skills_note = Gems and supports: p4wnyhof's Mobalytics guide (updated 23 Dec 2026), its Act 1 to Act 5/6 tabs and the level 90 build from its overview. Rotations are the guide's own notes, in my words. The Level 90 stage lists only the supports the overview names; the guide's 90 Update tab has the full list (and its Lvl 75, 80 and 85 tabs the steps in between).
+reminder = 14 | Perforate and Rending Dash take over now (the guide gets them at the Executioner). See the Skills tab.
+reminder = 65 | End of the guide's campaign setup. Its Lvl 75, Lvl 80 and 85 Update tabs change the build step by step for maps; the Skills tab shows where it ends up at level 90.
+reminder = 90 | The guide's finished level 90 build is in the Skills tab (Gladiator's Prowess, Sandblast, three weapon sets).
+stage = start | Levels 1-13
+skill = Engage | Magnified Area I, Impaling Blade I | from Renly
+skill = Bloodied Blade | Rage I, Open Wound | Rage I after the Brambleghast
+skill = Parry | | two one-handed swords, weapon set 1
+skill = Herald of Blood | Magnified Area I | Spirit 30
+skill = Intimidate | Tireless
+rotation = Packs: Parry, then Engage into the pack. With Magnified Area and Impaling Blade it's a nuke.
+rotation = Bloodied Blade: hold it, then a sword strike fires a shockwave. Parry first and it becomes a bleeding blood wave that cleans up.
+rotation = Weapon set 1: two one-handed swords for the parry. Weapon set 2: a two-handed sword.
+stage = level 14 | Level 14
+skill = Perforate | Crescendo I, Rapid Attacks I
+skill = Rending Dash | Concentrated Area, Brutality I
+skill = Bloodied Blade | Rage I, Open Wound
+skill = Engage | Magnified Area I, Impaling Blade I
+skill = Parry | Shattering Parry, Armour Demolisher I
+skill = Herald of Blood | Magnified Area I
+skill = Intimidate | Tireless
+rotation = Spam Perforate. Rending Dash explodes the Blood Loss and gives a frenzy charge. Then Bloodied Blade, and repeat.
+stage = act 2 | Act 2
+skill = Perforate | Crescendo I, Rapid Attacks I
+skill = Rending Dash | Concentrated Area, Brutality I
+skill = Bloodied Blade | Brutality I, Haemocrystals
+skill = Skewer | Impaling Blade I
+skill = Blood Rage | Charge Profusion I | secret gem in the spear section
+skill = Engage | Magnified Area I, Impaling Blade I
+skill = Parry | Shattering Parry, Armour Demolisher I | one parry breaks armour
+skill = Herald of Blood | Magnified Area I
+skill = Intimidate | Tireless
+rotation = Packs: Perforate spam, Bloodied Blade, Rending Dash. Every action heals once you have Blood of the Arena.
+rotation = Bosses: open with Skewer; its weaknesses grow while the boss bleeds. Then Perforate, Blood Rage for frenzy charges, Rending Dash.
+rotation = Ascendancy: Armoured Evasion, then Blood of the Arena (you heal without flasks).
+stage = act 3 | Act 3
+skill = Perforate | Deep Cuts I, Rapid Attacks I, Rage II | weapon set 2 (Conviction)
+skill = Rending Dash | Concentrated Area, Cooldown Recovery I, Pin | weapon set 3 (Determination)
+skill = Bloodied Blade | Brutality II, Haemocrystals | weapon set 1 (Ruin)
+skill = Combat Frenzy | Charge Profusion I | Spirit from the Bark Witch
+skill = Blood Rage | Charge Profusion I, Cooldown Recovery I
+skill = Echoing Strikes | Cooldown Recovery I
+skill = Skewer | Impaling Blade I
+skill = Engage | Magnified Area I, Impaling Blade I
+skill = Herald of Blood | Magnified Area I
+rotation = Packs: Perforate spam and Rending Dash. Pin on Rending Dash with Combat Frenzy keeps the frenzy charges coming.
+rotation = Bosses: Perforate spam, Blood Rage, hold Bloodied Blade, Echoing Strikes, Perforate, Rending Dash.
+rotation = Trial of Chaos: Manifold Master. Lock one two-handed sword to all three weapon sets (no more parry).
+stage = act 4 | Act 4
+skill = Perforate | Deep Cuts I, Rapid Attacks II, Rage II | weapon set 2
+skill = Rending Dash | Concentrated Area, Cooldown Recovery II, Pin | weapon set 3
+skill = Bloodied Blade | Open Wound, Haemocrystals, Brutality II | weapon set 1
+skill = Blade Conduit | Astral Projection, Persistent Ground II, Encroaching Ground | replaces Echoing Strikes
+skill = Combat Frenzy | Charge Profusion I
+skill = Blood Rage | Charge Profusion I, Cooldown Recovery I
+skill = Skewer | Impaling Blade I
+skill = Herald of Blood | Magnified Area I
+skill = Eviscerate | Heft, Perpetual Charge, Close Combat I | optional
+rotation = Bosses: Skewer, Perforate spam, Blood Rage, Bloodied Blade, Blade Conduit on the boss, Perforate, Rending Dash.
+rotation = Blade Conduit leaves shocked ground that keeps growing.
+rotation = Gear: an Essence of Abrasion (about 10 exalts) on a sword gives 300+ DPS straight away.
+stage = act 5 | Acts 5-6
+skill = Perforate | Ancestral Crescendo, Rapid Attacks II, Rage II, Swift Affliction II | weapon set 2
+skill = Rending Dash | Concentrated Area, Cooldown Recovery II, Pin | weapon set 3
+skill = Bloodied Blade | Haemocrystals, Deep Cuts II, Brutality III | weapon set 1
+skill = Blade Conduit | Astral Projection, Persistent Ground II, Encroaching Ground
+skill = Blood Rage | Cooldown Recovery II, Charge Profusion I
+skill = Combat Frenzy | Charge Profusion I
+skill = Berserk | | Spirit 30
+skill = Skewer | Impaling Blade I | boss opener
+skill = Herald of Blood | Magnified Area I
+skill = Eviscerate | Heft, Perpetual Charge, Close Combat I | optional
+rotation = Bosses: Skewer, Perforate spam, Blood Rage, Bloodied Blade, Blade Conduit on the boss, Perforate, Rending Dash.
+rotation = Act 6: Ancestral Crescendo is Perforate's 4th support (drop Deep Cuts for it if you have to).
+rotation = Skip the glory skills while levelling; take Berserk. Greater Essence of Abrasion on a new sword gives about 500 DPS.
+stage = level 90 | Level 90 (finished)
+skill = Gladiator's Prowess | Haemocrystals | weapon set 1
+skill = Perforate | Ancestral Crescendo, Heft, Brutality II, Swift Affliction II, Rage III | weapon set 2
+skill = Blade Conduit | | weapon set 2
+skill = Rending Dash | Pin | weapon set 3
+skill = Sandblast | Haemocrystals, Pin | weapon set 3
+skill = Slicing Winds | Haemocrystals | weapon set 3, pinnacle bosses
+skill = Blood Rage | Charge Profusion I, Cooldown Recovery II
+skill = Combat Frenzy | Charge Profusion II
+skill = Herald of Blood
+rotation = Maps: Gladiator's Prowess into ready stance, then Perforate everything in front of you. Herald of Blood and the Blood Loss make them explode.
+rotation = Rending Dash is your movement and gives frenzy charges, so the next Prowess puts you in both stances for bigger bleeds. Blade Conduit on heavy spots, Sandblast when it's ready.
+rotation = Bosses: Blade Conduit under the boss, then Prowess, Perforate, Blood Rage, Prowess, Perforate. On sturdy bosses drop the sand disc and stand on the boss.
+rotation = Weapon set 3 bug: if Rending Dash loses damage, take a support out and put it back, or take the weapon off and on.
+regex = "hand sw|s: (am|ri|be)|ur: \d" "d ph|ds .+ph|(ee|ck) sk|% i.+mov|um life|spiri|of bl|ng ai|o (str|all a)"
+
+[build lich]
+name = Essence Drain Lich (Maxroll)
+classes = Witch, Lich
+guide = maxroll.gg/poe2/build-guides/essence-drain-lich-build-guide
+filter = ED_Lich_poe2filter_rules_mythic.txt
+weapon = Wands
+offhand = Foci
+weapon2 = Staves
+armour = es
+armour_note = Pure Energy Shield bases
+w life = 0.5
+w life_pct = 2
+w res = 0.8
+w chaos_res = 0.6
+w move = 3
+w spirit = 1.5
+w int = 0.5
+w mana = 0.4
+w mana_regen = 0.4
+w chaos_spell_lvl = 35
+w spell_lvl = 35
+w spell_dmg = 1
+w chaos_dmg = 1.2
+w cast_speed = 1.5
+w crit = 0.3
+w es = 1
+w es_pct = 3
+w def_es = 0.25
+w rarity = 0.3
+unique = Atziri's Disdain | Gold Circlet | early helmet
+unique = Visage of Ayah | Beaded Circlet | early helmet
+unique = Doedre's Tenure | Stitched Gloves | early gloves
+unique = Ventor's Gamble | Gold Ring | early ring
+unique = Ghostwrithe | Tattered Robe | early body armour
+unique = Ingenuity | Utility Belt | endgame belt
+unique = Darkness Enthroned | Fine Belt | endgame belt
+note = 0 | Wands and foci: + levels to chaos / spell skills.
+note = 0 | Chiming Staff goes in weapon set 2 for Sigil of Power.
+skills_note = Gems and supports: havoc616's Essence Drain Lich Leveling guide on Maxroll (updated for 1.0, 18 Dec 2026). The level 6+ rotations are the guide's own, in my words; the Levels 1-5 one is my summary. The "Act 2" setup is the guide's end-of-Act-1 link review. The guide's endgame page is still for patch 0.5.5, so there's no endgame stage yet.
+reminder = 6 | Swap to Essence Drain + Contagion now (Essence Drain comes from the Rust King's level 3 uncut gem). See the Skills tab.
+reminder = 10 | Buy a Greater Life Flask and Greater Mana Flask.
+reminder = 16 | Buy a Grand Life Flask and Grand Mana Flask.
+reminder = 22 | Equip Temporal Chains with Slow Potency (self-cast curse).
+reminder = 25 | Put a Chiming Staff in weapon set 2 for Sigil of Power. Set every other skill to weapon set 1.
+reminder = 30 | Buy a Colossal Life Flask and Colossal Mana Flask.
+reminder = 31 | Dark Effigy and Despair are available. Despair replaces Temporal Chains as your curse for now.
+reminder = 40 | Buy a Gargantuan Life Flask and Gargantuan Mana Flask.
+reminder = 50 | Buy a Transcendent Life Flask and Transcendent Mana Flask.
+stage = start | Levels 1-5
+skill = Chaos Bolt | | from the Withered Wand
+skill = Flame Wall
+skill = Unearth | | until you get Contagion
+skill = Skeletal Sniper | Fire Attunement | Clearfell camp
+skill = Contagion | Zenith I | from the Devourer (Mud Burrow)
+rotation = Packs: put Flame Wall down in front of them and Chaos Bolt what comes through. Unearth on corpses for more damage.
+rotation = Bosses: Flame Wall between you and the boss, have the Skeletal Sniper fire its Gas Arrow (its command) through the wall, and Chaos Bolt in between.
+rotation = Beira: Unearth on the wolf corpses stops her raising them (the guide's tip).
+stage = level 6 | Level 6
+skill = Essence Drain | Chain I, Zenith I
+skill = Contagion
+skill = Chaos Bolt | | from the Withered Wand
+skill = Skeletal Sniper | Fire Attunement
+skill = Flame Wall
+rotation = Packs: Contagion, then Essence Drain. Pull packs together first so Contagion spreads further.
+rotation = Only a few enemies: just Essence Drain; Chain carries it to the next one.
+rotation = Bosses: Essence Drain, Contagion, then Chaos Bolt to stack Wither.
+stage = act 2 | Act 2
+skill = Essence Drain | Chain I, Zenith I
+skill = Contagion | Rapid Casting I, Magnified Area I
+skill = Chaos Bolt | Unleash
+skill = Withering Presence | Prolonged Duration I | from Freythorn (Act 1)
+skill = Skeletal Sniper | Fire Attunement | optional
+skill = Flame Wall | | optional
+rotation = Packs: Contagion, then Essence Drain.
+rotation = Bosses: Essence Drain, Contagion, then Chaos Bolt to stack Wither. The guide's option: swap Chain I for Swift Affliction I on bosses.
+stage = level 22 | Level 22
+skill = Essence Drain | Chain I, Zenith I
+skill = Contagion | Rapid Casting I, Magnified Area I
+skill = Chaos Bolt | Unleash
+skill = Withering Presence | Prolonged Duration I
+skill = Temporal Chains | Slow Potency | self-cast curse
+skill = Skeletal Sniper | Fire Attunement | optional
+skill = Flame Wall | | optional
+rotation = Packs: Contagion, then Essence Drain.
+rotation = Bosses: Temporal Chains, Essence Drain, Contagion, then Chaos Bolt to stack Wither.
+stage = level 25 | Level 25
+skill = Sigil of Power | | weapon set 2 (Chiming Staff)
+skill = Essence Drain | Chain I, Zenith I | weapon set 1
+skill = Contagion | Rapid Casting I, Magnified Area I | weapon set 1
+skill = Chaos Bolt | Unleash | weapon set 1
+skill = Withering Presence | Prolonged Duration I
+skill = Temporal Chains | Slow Potency
+rotation = Packs: Contagion, then Essence Drain.
+rotation = Bosses: Sigil of Power first, then Temporal Chains, Essence Drain, Contagion and Chaos Bolt to stack Wither.
+stage = act 3 | Act 3
+skill = Sigil of Power | | weapon set 2 (Chiming Staff)
+skill = Essence Drain | Chain I, Zenith I, Swift Affliction II | Lesser Jeweller's Orb from the Orok Campfire
+skill = Contagion | Rapid Casting I, Magnified Area I
+skill = Chaos Bolt | Unleash
+skill = Withering Presence | Prolonged Duration I
+skill = Temporal Chains | Slow Potency
+rotation = Packs: Contagion, then Essence Drain.
+rotation = Bosses: Sigil of Power, Temporal Chains, Essence Drain, Contagion, Chaos Bolt for Wither. The guide's option: swap Chain for Considered Casting on bosses.
+stage = level 31 | Level 31
+skill = Sigil of Power | | weapon set 2 (Chiming Staff)
+skill = Essence Drain | Chain I, Zenith I, Swift Affliction II
+skill = Contagion | Rapid Casting I, Magnified Area I
+skill = Chaos Bolt | Unleash
+skill = Dark Effigy | Withering Touch, Controlled Destruction
+skill = Despair | Wasting Hex, Prolonged Duration I | self-cast curse
+skill = Withering Presence | Prolonged Duration I | until Blasphemy
+skill = Blasphemy | Temporal Chains, Slow Potency | from the Azak Bog (Act 3)
+rotation = Packs: Contagion, then Essence Drain.
+rotation = Before the boss appears: Sigil of Power.
+rotation = Then Despair, Dark Effigy, Essence Drain and Contagion, and Chaos Bolt until Wither is maxed.
+rotation = Afterwards let your mana get back to 90% or more (flask or wait), so Zenith's damage bonus is on.
+rotation = At the Azak Bog: switch off Withering Presence for Blasphemy with Temporal Chains. Cursing with both Despair and Blasphemy needs the Whispers of Doom passive.
+
+[build icenova]
+name = Ice Nova Chronomancer (Phalanx)
+guide = mobalytics.gg/poe-2/profile/deadly-dagger-ucmy5t/builds/1d3da51f-9779-4074-a640-2d001975139a
+filter = IceNova_Chronomancer_poe2filter_rules_mythic.txt
+weapon = Staves
+weapon2 = Daggers
+w life = 0.6
+w life_pct = 2.5
+w res = 0.8
+w chaos_res = 0.4
+w move = 3
+w spirit = 1
+w int = 0.5
+w mana = 0.4
+w mana_regen = 0.4
+w spell_lvl = 35
+w cold_spell_lvl = 35
+w spell_dmg = 1
+w cold_dmg = 1.2
+w cast_speed = 1.5
+w crit = 0.4
+w crit_dmg = 0.3
+w es = 1
+w es_pct = 3
+w def_es = 0.25
+w rarity = 0.4
+unique = Blueflame Bracers | Goldcast Cuffs | gloves: fire becomes cold, grants Frostflame
+unique = Dream Fragments | Sapphire Ring | ring: can't be chilled or frozen
+unique = Prism of Belief | Diamond | jewel: +1 to 3 to level of all skills
+unique = Beira's Anguish | Dousing Charm | charm
+unique = Corpsewade | Iron Greaves | levelling boots, 10% movement speed
+note = 0 | Staff: + levels to spell skills, spell damage, cast speed. A Chiming Staff gives Sigil of Power.
+note = 0 | Weapon set 2 holds a dagger for Shroud. Frost Bomb, Orb of Storms and Shroud go on set 2.
+note = 1 | Snap unlocks at level 6. Packs: Orb of Storms, Ice Nova until they freeze, Snap, Ice Nova again.
+note = 1 | Bosses: Frost Bomb and Orb, Ice Nova to freeze, Snap, Ember Fusillade while you wait. Recast on cooldown.
+note = 3 | Blueflame Bracers (level 33) turn fire into cold and give the Frostflame skill.
+note = 5 | For maps, move to Energy Shield or Armour / Energy Shield armour (Vile Robe, Sorcerous Tiara).
+classes = Sorceress, Chronomancer
+skills_note = Gems and supports: Phalanx's Mobalytics guide, stage by stage. From Act 3 on, the rotation follows the guide's own boss rotation; the earlier ones are my summary of how the skills work together. The guide doesn't say when its Act 1 setup starts (here: level 7) or its Interludes setup (here: after Act 4).
+reminder = 6 | Snap is available now (it needs level 6). Freeze with Ice Nova, then Snap. See the Skills tab.
+reminder = 33 | You can wear Blueflame Bracers: fire damage becomes cold and they give you Frostflame.
+stage = start | Levels 1-5
+skill = Spark | Controlled Destruction
+skill = Contagion
+skill = Ice Nova
+skill = Frost Bomb
+skill = Volcano
+skill = Shroud | | weapon set 2 (dagger)
+rotation = Spark is your main damage: cast it at everything.
+rotation = Contagion on a monster in the middle of a pack; when it dies, the damage spreads to the others.
+rotation = Frost Bomb first on bigger packs and bosses: they take more elemental damage and get chilled.
+rotation = Volcano on bosses (hold the cast for a bigger eruption). Ice Nova when enemies reach you.
+rotation = Shroud dashes you away, hides you and blinds enemies nearby.
+stage = level 6 | Level 6
+skill = Ice Nova | Ice Bite I, Magnified Area I
+skill = Snap | Magnified Area I
+skill = Frost Bomb
+skill = Volcano | Concentrated Area, Controlled Destruction
+rotation = Packs: Ice Nova until they freeze, then Snap a frozen one; the blast jumps to the other frozen ones.
+rotation = Snap leaves an infusion behind. Your next Ice Nova uses it for a bigger nova with chilled ground.
+rotation = Bosses: Frost Bomb, Volcano, Ice Nova until it freezes, then Snap.
+stage = level 7 | Act 1
+skill = Frost Bomb | | weapon set 2
+skill = Orb of Storms | Overabundance I, Unleash | weapon set 2
+skill = Ice Nova | Ice Bite I, Magnified Area I
+skill = Snap | Magnified Area I
+skill = Ember Fusillade | Multishot I, Concentrated Area
+rotation = Packs: drop Orb of Storms as the fight starts (it zaps by itself, and again when you cast near it). Ice Nova until they freeze, Snap anything frozen or shocked.
+rotation = Bosses: Frost Bomb on the boss, Orb of Storms beside it, Ice Nova until it freezes, Snap.
+rotation = Between freezes, cast Ember Fusillade a few times. When the orb runs out, its Lightning Infusion turns the embers into chain lightning.
+rotation = Recast Frost Bomb when it's off cooldown and Orb of Storms when it's gone.
+stage = act 2 | Act 2
+skill = Ember Fusillade | Multishot I, Concentrated Area
+skill = Ice Nova | Ice Bite I, Freeze, Rising Tempest
+skill = Frost Bomb | Overabundance I, Spell Cascade | weapon set 2
+skill = Orb of Storms | Overabundance I, Unleash | weapon set 2
+skill = Snap | Magnified Area I, Rising Tempest
+skill = Freezing Mark | Prolonged Duration I
+skill = Elemental Weakness | Heightened Curse
+rotation = Bosses: Elemental Weakness and Freezing Mark on the boss, then Frost Bomb and Orb of Storms.
+rotation = Ice Nova until it freezes, Snap, Ember Fusillade while you wait. Repeat.
+rotation = Packs: Orb of Storms, Ice Nova until they freeze, Snap.
+stage = act 3 | Act 3
+skill = Ice Nova | Ice Bite I, Freeze, Rising Tempest
+skill = Frost Wall | Second Wind I, Spell Cascade, Considered Casting
+skill = Frost Bomb | Overabundance I, Spell Cascade | weapon set 2
+skill = Orb of Storms | Overabundance I, Unleash | weapon set 2
+skill = Snap | Magnified Area I, Rising Tempest
+skill = Freezing Mark | Prolonged Duration I
+skill = Blasphemy | Elemental Weakness, Magnified Area I
+skill = Ember Fusillade | Multishot I, Concentrated Area
+rotation = Guide's boss rotation. First collect as many Cold and Lightning infusions as you can.
+rotation = Frost Bomb the boss (exposure: a big damage boost), then Freezing Mark.
+rotation = Ice Nova until the boss freezes.
+rotation = Frost Wall once on the frozen boss, then Snap. Frost Wall once more, Snap again. Repeat.
+stage = act 4 | Act 4
+skill = Ice Nova | Ice Bite II, Freeze, Rising Tempest, Magnified Area I
+skill = Frost Bomb | Overabundance I, Spell Cascade, Short Fuse II | weapon set 2
+skill = Orb of Storms | Overabundance I, Unleash | weapon set 2
+skill = Snap | Magnified Area I, Rising Tempest, Harmonic Remnants II
+skill = Freezing Mark | Prolonged Duration I
+skill = Blasphemy | Elemental Weakness, Magnified Area I
+skill = Frost Wall | Second Wind I, Deliberation, Spell Cascade
+rotation = Guide's boss rotation. First collect as many Cold and Lightning infusions as you can.
+rotation = Frost Bomb the boss (exposure: a big damage boost), then Freezing Mark.
+rotation = Ice Nova until the boss freezes.
+rotation = Frost Wall once on the frozen boss, then Snap. Frost Wall once more, Snap again. Repeat.
+stage = act 5 | Interludes
+skill = Ice Nova | Ice Bite II, Freeze, Rising Tempest, Magnified Area I
+skill = Frost Darts | Considered Casting, Spell Cascade, Deliberation
+skill = Ember Fusillade | Rapid Casting I
+skill = Frost Bomb | Overabundance I, Spell Cascade, Short Fuse II | weapon set 2
+skill = Orb of Storms | Overabundance I, Unleash, Considered Casting | weapon set 2
+skill = Snap | Magnified Area I, Rising Tempest, Harmonic Remnants II
+skill = Freezing Mark | Prolonged Duration I, Charged Mark, Eternal Mark
+skill = Blasphemy | Elemental Weakness, Magnified Area I
+skill = Siphon Elements | | Spirit 30
+rotation = This setup swaps Frost Wall for Frost Darts; the guide gives no separate rotation for it.
+rotation = Bosses: collect Cold and Lightning infusions, Frost Bomb for exposure, Freezing Mark, Ice Nova until it freezes, then Snap.
+stage = endgame | Early endgame
+skill = Sigil of Power | | from the Chiming Staff
+skill = Frostflame | Cold Exposure, Ice Bite II, Freeze | from Blueflame Bracers
+skill = Frost Bomb | Potent Exposure, Spell Cascade, Overabundance I, Cooldown Recovery II | weapon set 2
+skill = Shroud | Cooldown Recovery II | weapon set 2
+skill = Orb of Storms | Overabundance II, Unleash, Magnified Area II, Compressed Duration II | weapon set 2
+skill = Freezing Mark | Eternal Mark, Prolonged Duration II, Charged Mark
+skill = Snap | Magnified Area II, Abundant Remnants I, Rising Tempest, Ancestral Inferno
+skill = Blasphemy | Magnified Area II, Heightened Curse, Elemental Weakness
+skill = Ice Nova | Ice Bite II, Freeze, Rising Tempest, Magnified Area II, Cold Mastery
+skill = Frost Wall | Second Wind III, Spell Cascade, Considered Casting, Deliberation
+skill = Ember Fusillade | Rising Tempest, Multishot II, Chain III, Considered Casting
+rotation = Guide's boss rotation. First collect as many Cold and Lightning infusions as you can.
+rotation = Frost Bomb the boss (exposure: a big damage boost), then Freezing Mark.
+rotation = Ice Nova until the boss freezes.
+rotation = Frost Wall once on the frozen boss, then Snap. Frost Wall once more, Snap again. Repeat.
+regex = "s: (st|boo|am|ri|be|gl|he|bod)" "% i.+mov|ll sk|st sp|ell da|d cold|r spe|um life|resi|o (int|all a)|(d|um) ene|ty of i"
+
+# ------------------------------------------------------------- campaign
+[campaign]
+act = 1 | Act 1 | The Riverbank; Clearfell Encampment; Clearfell; Mud Burrow; The Grelwood; Lost Catacombs; The Red Vale; The Grim Tangle; Cemetery of the Eternals; Mausoleum of the Praetor; Tomb of the Consort; Root Hollow; Hunting Grounds; Freythorn; Ogham Farmlands; Ogham Village; The Manor Ramparts; Ogham Manor; Forest Outpost; Corrupted Hamlet; Threatened Village; Crimson Cemetery; Ogham Prison
+act = 2 | Act 2 | Vastiri Outskirts; The Ardura Caravan; Traitor's Passage; The Halani Gates; Keth; The Lost City; Buried Shrines; Mastodon Badlands; The Bone Pits; Lightless Passage; The Well of Souls; Valley of the Titans; The Titan Grotto; Deshar; Path of Mourning; The Spires of Deshar; Mawdun Quarry; Mawdun Mine; Dreadnought; Trial of the Sekhemas; Skull of the Titan; Bandit Caravan; Sacred Temple; Arid Reservoir; Serpent Clan Stronghold; Fortified Gate
+act = 3 | Act 3 | Sandswept Marsh; Ziggurat Encampment; Infested Barrens; Mystic Refuge; The Matlan Waterways; Jungle Ruins; The Venom Crypts; Chimeral Wetlands; Jiquani's Machinarium; Jiquani's Sanctum; The Azak Bog; The Drowned City; The Molten Vault; The Trial of Chaos; The Temple of Chaos; Apex of Filth; Temple of Kopec; Utzaal; Aggorat; The Black Chambers; Azak Village; Imperilled Encampment; Menacing Ritual Site; Foreboding Village
+act = 4 | Act 4 | Kingsmarch; Isle of Kin; Volcanic Warrens; Kedge Bay; Journey's End; Whakapanu Island; Singing Caverns; Eye of Hinekora; Halls of the Dead; Trial of the Ancestors; Abandoned Prison; Solitary Confinement; Shrike Island; Arastas; The Excavation; Ngakanu; Heart of the Tribe; Plunder's Point; Kinfolk Bestiary; Lost Men Ritual Site; Raider Village; Embattled Tribe
+act = 5 | Act 5 | Oriath Harbour; The Hideaway; Slums of Theopolis; The Cisterns; Den of Pleasure; Plaza of Patrons; The Grand Arena; Eternal Pantheon; The Hallowed Tombs; Blighted Crypt; Gardens of Cecilia; Fallen Estates; Estate of the High Templar; The Undercroft; Cradle of the Nine; The Procession Hall; Noble Terraces; Square of the Saviour; Garrisoned Estate; Twilight Watchtower; Enslavement Quarry; Heretical Temple
+act = 6 | Act 6 | All That Remains; Corrupted Expanse; Asala's Dream; Doryani's Dream; Tavakai's Dream; Oriana's Dream; Domain of the Beast; Nexus of Nightmare; The Ziggurat Refuge
+
+reward = a1_cold | 1 | Clearfell | Kill Beira of the Rotten Pack | +10% Cold Resistance
+reward = a1_pts1 | 1 | Hunting Grounds | Kill The Crowbell | +2 Weapon Set points
+reward = a1_spirit | 1 | Freythorn | Kill The King in the Mists, use the Gembloom Skull | +30 Spirit
+reward = a1_pts2 | 1 | Ogham Farmlands | Return Una's Lute to Una | +2 Weapon Set points
+reward = a1_life | 1 | Ogham Manor | Kill Candlemass, the Living Rite | +20 maximum Life
+reward = a2_pts1 | 2 | Keth | Kill Kabala, Constrictor Queen | +2 Weapon Set points
+reward = a2_charm | 2 | Valley of the Titans | Put the Kabala and Sun Clan relics in the altar | +1 Charm slot + a choice
+reward = a2_pts2 | 2 | Deshar | Take the Final Letter from a corpse to Shambrin | +2 Weapon Set points
+reward = a2_light | 2 | The Spires of Deshar | Use the Sisters of Garukhan shrine | +10% Lightning Resistance
+reward = a3_pts1 | 3 | Jungle Ruins | Kill Mighty Silverfist | +2 Weapon Set points
+reward = a3_venom | 3 | The Venom Crypts | Bring Corpse-snake Venom to Servi | Choice: stun / ailment threshold or mana regen
+reward = a3_fire | 3 | Jiquani's Machinarium | Kill Blackjaw, the Remnant | +10% Fire Resistance
+reward = a3_spirit | 3 | The Azak Bog | Kill Ignagduk, use the Gemrot Skull | +30 Spirit
+reward = a3_pts2 | 3 | Aggorat | Sacrificial Heart on the Blood Sacrifice altar | +2 Weapon Set points
+reward = a4_pts1 | 4 | Journey's End | Kill Omniphobia, Fear Manifest (Dark Mists) | +2 Weapon Set points
+reward = a4_pts2 | 4 | Halls of the Dead | Kill Yama the White (guides also say Trial of the Ancestors) | +2 Weapon Set points
+reward = a4_mana | 4 | Eye of Hinekora | Pay respects at Navali's body | +5% maximum Mana
+reward = a4_tests | 4 | Halls of the Dead | Finish Tawhoa's, Tasalio's and Ngamahu's tests | 3 choices: +5 attribute or +5% resistance
+reward = a4_fin | 4 | Whakapanu Island | Kill the Great White One, bring the fin to Kaimana | Choice: Kaom's or Rakiata's Lesson
+reward = a4_flask | 4 | Abandoned Prison | Use the Goddess of Justice statue | Choice: 30% flask life or mana recovery
+reward = a5_life | 5 | The Cisterns | Destroy the Roach Nests, drink the Mysterious Vial | +5% maximum Life
+reward = a5_pts1 | 5 | The Grand Arena | Kill Thrax, Cyclops of Trarthus, return Veronica | +2 Weapon Set points
+reward = a5_spirit | 5 | Blighted Crypt | Kill the Blighted Revulsion, use the Gemcrust Skull | +40 Spirit
+reward = a5_pts2 | 5 | Den of Pleasure | Kill Armando, the Showman | +2 Weapon Set points
+reward = a6_pts1 | 6 | Oriana's Dream | Kill Oriana, the Fractured (wait for the drop) | +2 Weapon Set points
+reward = a6_pts2 | 6 | Nexus of Nightmare | Kill The Beast, check your inventory | +2 Weapon Set points
+
+# ---------------------------------------------------------------- route
+[route]
+step = 1 | The Riverbank | | Kill the Bloated Miller; a large chest has your first skill gem | Uncut Skill Gem
+step = 1 | Clearfell Encampment | town | Meet Renly, Una and Finn |
+step = 1 | Clearfell | | Beira is optional (cold res); Mud Burrow is on the right |
+step = 1 | Mud Burrow | opt | Optional: kill The Devourer | Uncut Support Gem
+step = 1 | The Grelwood | | Find the Red Vale first, the Tree of Souls later | Uncut Support Gem (Areagne)
+step = 1 | The Red Vale | | Use the 3 Obelisks of Rust, kill the Rust King, take the girdles to Renly |
+step = 1 | The Grelwood | again | At the Tree of Souls summon Una and use the Runed Spikes on the 3 seals |
+step = 1 | The Grim Tangle | | Head through to the Cemetery of the Eternals | Uncut Support Gem (Ervig)
+step = 1 | Cemetery of the Eternals | | Find the Tomb of the Consort and the Mausoleum |
+step = 1 | Tomb of the Consort | | Kill Asinia for her key piece |
+step = 1 | Mausoleum of the Praetor | | Kill Draven for his key piece |
+step = 1 | Cemetery of the Eternals | again | Open the Memorial Gate and kill Lachlann |
+step = 1 | Hunting Grounds | | The Crowbell is optional (points); do Freythorn first |
+step = 1 | Freythorn | | Cleanse 3 altars, then the big one; kill the King in the Mists | Uncut Spirit Gem
+step = 1 | Ogham Farmlands | | Optional: Una's Lute is in a hut; bring it to Una |
+step = 1 | Ogham Village | | Kill the Executioner; Smithing Tools for Renly unlock salvaging | Uncut Skill Gem
+step = 1 | The Manor Ramparts | | Head through to Ogham Manor |
+step = 1 | Ogham Manor | | Candlemass on the first floor (life); Count Geonor ends the act |
+step = 2 | Vastiri Outskirts | town | Kill Rathbreaker in the fighting area, then talk to Zarka | Uncut Skill Gem
+step = 2 | The Ardura Caravan | town | Talk to the Hooded One and Asala, then use the Desert Map |
+step = 2 | Mawdun Quarry | | Head through to Mawdun Mine |
+step = 2 | Mawdun Mine | | Kill Rudja and free Risu |
+step = 2 | The Halani Gates | | The gates are shut; go back and take Traitor's Passage |
+step = 2 | Traitor's Passage | | Balbala is optional and opens the Trial of the Sekhemas |
+step = 2 | The Halani Gates | again | Summon Asala, open 3 levers, fight Jamanra | Uncut Skill Gem
+step = 2 | Mastodon Badlands | | Find the Bone Pits; look for the Sun Clan Relic |
+step = 2 | The Bone Pits | | Kill Iktab and Ekbab for the Mastodon Tusks | Uncut Support Gem
+step = 2 | Keth | | Kabala is optional (points); find the Lost City |
+step = 2 | The Lost City | | Look for the Kabala Clan Relic; find the Buried Shrines |
+step = 2 | Buried Shrines | | Kill Azarian, then light the Water Goddess | Uncut Support Gem
+step = 2 | Valley of the Titans | | Find 3 Ancient Seals; put both relics in the altar |
+step = 2 | The Titan Grotto | | Kill Zalmarath, then sound the Horn at the caravan | Uncut Support Gem
+step = 2 | Deshar | | Take the Fallen Dekhara's letter to Shambrin |
+step = 2 | Path of Mourning | | Head through to the Spires of Deshar |
+step = 2 | The Spires of Deshar | | Kill Tor Gul; use the Sisters of Garukhan shrine |
+step = 2 | Dreadnought | | Fight to the front cart; Jamanra ends the act |
+step = 3 | Sandswept Marsh | town | Cross to the Ziggurat; Rootdredge is optional | Uncut Skill Gem (Rootdredge)
+step = 3 | Ziggurat Encampment | town | Talk to Alva, Oswald, then the Hooded One |
+step = 3 | Jungle Ruins | | Silverfist is optional (points); Venom Crypts by the waypoint |
+step = 3 | The Venom Crypts | opt | Bring Corpse-snake Venom to Servi |
+step = 3 | Infested Barrens | | Head through to the Chimeral Wetlands |
+step = 3 | Chimeral Wetlands | | Kill Xyclucian; the Temple of Chaos is here |
+step = 3 | Jiquani's Machinarium | | Use Small Soul Cores; Blackjaw is optional (fire res) |
+step = 3 | Jiquani's Sanctum | | Place 2 Medium Soul Cores, kill Zicoatl |
+step = 3 | The Matlan Waterways | | Drain the canals and pull the last lever; Azak Bog is off here |
+step = 3 | The Azak Bog | opt | Kill Ignagduk for Spirit | Uncut Spirit Gem
+step = 3 | The Drowned City | | Head to the Apex of Filth; the Molten Vault is optional |
+step = 3 | The Molten Vault | opt | Kill Mektul before the gold fills the room | Uncut Skill Gem
+step = 3 | Apex of Filth | | Kill the Queen of Filth |
+step = 3 | Temple of Kopec | | Kill Ketzuli, then follow Alva into the past |
+step = 3 | Utzaal | | Kill Viper Napuatzi; pick up the Sacrificial Heart |
+step = 3 | Aggorat | | Stab the Sacrificial Heart on the altar (points) |
+step = 3 | The Black Chambers | | Doryani ends the act |
+step = 4 | Kingsmarch | town | Talk to everyone, get the Boat Charter from Rog, sail with Makoru |
+step = 4 | Isle of Kin | | Find the Volcanic Warrens; the Blind Beast is optional |
+step = 4 | Volcanic Warrens | | Kill Krutog, Lord of Kin |
+step = 4 | Kedge Bay | | Head on to Journey's End |
+step = 4 | Journey's End | | Kill Captain Hartlin, free Freya, then beat Omniphobia | Uncut Skill Gem
+step = 4 | Abandoned Prison | | Chapel Key opens the Goddess of Justice; find Solitary Confinement |
+step = 4 | Solitary Confinement | | Kill the Prisoner (shoot it with the ballista) |
+step = 4 | Whakapanu Island | | Great White One is optional (fin); find the Singing Caverns |
+step = 4 | Singing Caverns | | Kill Diamora and free Matiki |
+step = 4 | Shrike Island | | Kill the Scourge of the Skies |
+step = 4 | Eye of Hinekora | | Pass the 3 Tests of Mettle, then the Silent Hall |
+step = 4 | Halls of the Dead | | Tattoo tests; kill Yama the White |
+step = 4 | Trial of the Ancestors | | Speak to Navali at the top |
+step = 4 | Arastas | | Survive the ambush, kill Torvian; ring the two Golden Bells |
+step = 4 | The Excavation | | Kill Benedictus |
+step = 4 | Ngakanu | | Fight through to the Heart of the Tribe |
+step = 4 | Heart of the Tribe | | Tavakai ends the act |
+step = 5 | Oriath Harbour | | Kill Odyg, the Watch Sergeant |
+step = 5 | The Hideaway | town | Act 5 town |
+step = 5 | Slums of Theopolis | | Kill Ursea, Matron of the Slumborn |
+step = 5 | The Cisterns | | Kill the Vermin Lord; Elwynian's vial is at the Waterwheel |
+step = 5 | Plaza of Patrons | | Kill the Profane Colossus; the Grand Arena is off here |
+step = 5 | The Grand Arena | opt | Summon Cedrus, kill Thrax, bring Veronica back |
+step = 5 | Eternal Pantheon | | Kill Phanos |
+step = 5 | The Hallowed Tombs | | Kill Caelus; the Blighted Crypt is off here |
+step = 5 | Blighted Crypt | opt | Break the Heart of the Blight, use the Gemcrust Skull | Uncut Skill Gem
+step = 5 | Gardens of Cecilia | | Head on to the Fallen Estates |
+step = 5 | Fallen Estates | | One way into the Den of Pleasure |
+step = 5 | Estate of the High Templar | | Kill Siro, the Tortured Beast |
+step = 5 | The Undercroft | | The other way into the Den of Pleasure |
+step = 5 | Den of Pleasure | opt | Kill Armando in the Theater of Flesh |
+step = 5 | Cradle of the Nine | | Kill Paulius |
+step = 5 | The Procession Hall | | Kill Nero |
+step = 5 | Noble Terraces | | Kill Magnus |
+step = 5 | Square of the Saviour | | Lumerius ends the act |
+step = 6 | All That Remains | town | Act 6 town |
+step = 6 | Corrupted Expanse | | Hub with a door to each dream |
+step = 6 | Asala's Dream | | Kill Asala, the Divine Sekhema |
+step = 6 | Doryani's Dream | | Kill Doryani, the Prodigium |
+step = 6 | Tavakai's Dream | | Kill Tavakai |
+step = 6 | Oriana's Dream | | Kill Oriana, then wait for the book to drop |
+step = 6 | Domain of the Beast | | Head on to the Nexus of Nightmare |
+step = 6 | Nexus of Nightmare | | Kill the Beast; check your bags for the book |
+step = 6 | The Ziggurat Refuge | town | Endgame town |

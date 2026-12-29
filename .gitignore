@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+buddy_saves/
+*.exe
+*.exe.old
+*.exe.new
+python/build/
+python/dist/
+*.spec
+notes.md
+tools/frag_review.json
+# guides' own build exports used by some tests: kept out of the repository
+tests/fixtures/
