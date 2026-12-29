@@ -154,17 +154,23 @@ RE_GEN = re.compile(r'Generating level (\d+) area "([^"]+)"')
 RE_ENTER = re.compile(r'\] : You have entered (.+?)\.?\s*$')
 RE_SCENE = re.compile(r'\[SCENE\] Set Source \[(.+?)\]')
 RE_LEVEL = re.compile(r'\] : (.+?) \(([^)]+)\) is now level (\d+)')
+RE_TIME = re.compile(r'^\d{4}/\d\d/\d\d \d\d:\d\d:\d\d')
 RE_ACT_CODE = re.compile(r'^G(\d+)_', re.I)
 
 
 class LogState:
     """What the log tells us. With a character name set, only that
     character's level-ups count; without one it follows whoever levelled
-    up most recently (a party member levelling can fool that)."""
+    up most recently (a party member levelling can fool that).
+    The log never says which character you logged in with, only who levelled up. So with a name
+    set, a level-up by another of your own characters (mine: the ones you've picked before)
+    switches to it, if it's later than your pick (since, in the log's own time format)."""
 
-    def __init__(self, data, character=""):
+    def __init__(self, data, character="", mine=(), since=""):
         self.data = data
         self.fixed = (character or "").strip()
+        self.mine = {n.lower() for n in mine}
+        self.since = since
         self.character = self.fixed
         self.char_class = ""
         self.char_level = 0
@@ -216,11 +222,26 @@ class LogState:
             name, cls, lvl = m.group(1).strip(), m.group(2), int(m.group(3))
             self.seen.pop(name, None)
             self.seen[name] = (cls, lvl)
+            t = RE_TIME.match(line)
+            if self.fixed and name.lower() != self.fixed.lower() and name.lower() in self.mine \
+                    and t and t.group(0) > self.since:
+                self.fixed, self.since = name, t.group(0)
             if not self.fixed or name.lower() == self.fixed.lower():
                 self.character = name if not self.fixed else self.fixed
                 self.char_class = cls
                 self.char_level = lvl
                 self.changed = True
+
+    def choose(self, name, since):
+        """You picked this character: show what the log last said about it. Empty: follow whoever
+        levelled up last."""
+        self.fixed, self.since = name, since
+        found = next((n for n in self.seen if n.lower() == name.lower()), "") if name else \
+            next(reversed(self.seen), "")
+        self.character = name or found
+        self.char_class, self.char_level = self.seen.get(found, ("", 0))
+        if name:
+            self.mine.add(name.lower())
 
     def in_campaign(self):
         return bool(RE_ACT_CODE.match(self.area_code or "")) or \

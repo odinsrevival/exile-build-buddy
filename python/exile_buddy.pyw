@@ -634,14 +634,15 @@ class App:
         s.setdefault("build", self.data.build_order[0])
         if s["build"] not in self.data.builds:
             s["build"] = self.data.build_order[0]
-        for k, v in (("character", ""), ("client_path", ""), ("hide_unfocused", "1"), ("headsup", "1"),
+        for k, v in (("character", ""), ("my_characters", s.get("character", "")), ("character_since", ""),
+                     ("client_path", ""), ("hide_unfocused", "1"), ("headsup", "1"),
                      ("pos", "20,120"),
                      ("orb_pos", ""), ("hotkey_show", HOTKEY_DEFAULTS["show"]), ("update_check", "1"),
                      ("update_last", "0"),
                      ("hotkey_click", HOTKEY_DEFAULTS["click"]), ("hotkey_fold", HOTKEY_DEFAULTS["fold"])):
             s.setdefault(k, v)
         self.settings = s
-        self.state = C.LogState(self.data, s["character"])
+        self.state = self.new_state()
         self.tracker = C.RouteTracker(self.data)
         self.route_rewards = C.route_rewards(self.data)
         self.tail = None
@@ -1322,6 +1323,56 @@ class App:
     def char_key(self):
         return self.state.character or ""
 
+    def new_state(self):
+        s = self.settings
+        return C.LogState(self.data, s["character"], [n for n in s["my_characters"].split(",") if n],
+                          s["character_since"])
+
+    def remember_character(self, name, since):
+        """Keep the character in use, and that it's yours: its level-ups can switch to it later."""
+        s = self.settings
+        s["character"], s["character_since"] = name, since
+        mine = [n for n in s["my_characters"].split(",") if n]
+        if name and name.lower() not in [n.lower() for n in mine]:
+            mine.append(name)
+        s["my_characters"] = ",".join(mine)
+        self.saves.save_settings(s)
+
+    def switch_character(self, name):
+        """You picked a character on the main window (empty: follow whoever levels up last). Its route
+        waits for the next zone: at character select the last zone is still the other character's."""
+        since = time.strftime("%Y/%m/%d %H:%M:%S")
+        self.remember_character(name, since)
+        self.state.choose(name, since)
+        with self.one_paint():
+            self.load_character()
+            self.refresh_all()
+
+    def place_on_route(self):
+        """After a level-up switched character: put its route at the zone you're in now."""
+        st = self.state
+        if st.zone and self.tracker.on_area(st.zone, st.act if st.in_campaign() else 0, remember=False):
+            self.save_route()
+            self.view_act = None
+
+    def open_character_list(self):
+        body = self.make_popup("Choose character")
+        recent = self.state.recent_characters()
+        current = self.state.fixed.lower()
+        rows = [(n, "%s  (%s, level %d)" % (n, c, l)) for n, c, l in recent]
+        if self.state.fixed and current not in [n.lower() for n, _c, _l in recent]:
+            rows.insert(0, (self.state.fixed, self.state.fixed))
+        rows.append(("", "Follow whoever levels up last"))
+        for name, text in rows:
+            on = name.lower() == current
+            self.link(body, ("\u25c6  " if on else "\u25c7  ") + text,
+                      lambda n=name: (self.close_popup(), self.switch_character(n)),
+                      fg=GOLD2 if on else TEXT).pack(anchor="w", pady=px(3))
+        self.label(body, text="The game log doesn't say who you log in with, only who levels up. So pick your "
+                   "character here when you change. Characters you've picked before also switch by themselves "
+                   "when they level up. Not listed? Level up once, or type the name in Settings (\u2699).",
+                   fg=MUTED, font=F_SMALL).pack(fill="x", pady=(px(8), 0))
+
     def open_log(self):
         p = self.settings.get("client_path", "")
         self.tail = C.LogTail(p) if p and os.path.isfile(p) else None
@@ -1894,7 +1945,9 @@ class App:
         y = pad_y + p.flow(pad_x, pad_y, inner, pieces, gap=px(8))
         who = (st.character or "Waiting for your character") + \
             (("  \u00b7  Level %d" % st.char_level) if st.char_level else "")
-        y += p.text(pad_x, y, who, F_SMALL, TEXT, width=inner, name="status")[1]
+        w, h, _item = p.text(pad_x, y, who, F_SMALL, TEXT, width=inner - px(60), name="status")
+        p.link(pad_x + w + px(10), y, "switch", "switch_char", self.open_character_list, fg=GOLD)
+        y += h
         line, warn = self.xp_line()
         y += p.text(pad_x, y, line, F_SMALL, XP_COLOURS[self.xp_key()], width=inner, name="xp")[1]
         p.y = y
@@ -2548,7 +2601,12 @@ class App:
         """New lines in the game log: follow the character, the zone and the route,
         show any reminder, then redraw."""
         self.state.changed = False
-        self.load_character()
+        if self.state.fixed != self.settings["character"]:      # another of your characters levelled up
+            self.remember_character(self.state.fixed, self.state.since)
+        if self.char_key() != self.loaded_char:
+            self.load_character()
+            if not self.first_read:
+                self.place_on_route()
         old_act = self.tracker.current_act()
         if self.state.in_endgame_area() and not self.tracker.endgame:
             self.tracker.endgame = True
@@ -2708,8 +2766,8 @@ class App:
         note.pack(fill="x")
         self.h3(body, "Character").pack(fill="x", pady=(px(10), px(3)))
         entry(body, char_var, 26).pack(anchor="w", ipady=px(3))
-        self.label(body, text="Leave empty to follow whoever levelled up last. Set it if you have "
-                   "several characters or play in a party.", fg=MUTED, font=F_SMALL).pack(fill="x", pady=(px(2), 0))
+        self.label(body, text="Leave empty to follow whoever levelled up last. Set it if you play in "
+                   "a party. To change character quickly, click \"switch\" on the main window.", fg=MUTED, font=F_SMALL).pack(fill="x", pady=(px(2), 0))
         recent = self.state.recent_characters()
         if recent:
             self.label(body, text="In your game log, latest first (click yours):",
@@ -2782,14 +2840,16 @@ class App:
 
         def save():
             self.settings["client_path"] = path_var.get().strip()
-            self.settings["character"] = char_var.get().strip()
+            name = char_var.get().strip()
+            if name != self.settings["character"]:
+                self.remember_character(name, time.strftime("%Y/%m/%d %H:%M:%S"))
             self.settings["hide_unfocused"] = "1" if hide["on"] else "0"
             self.settings["headsup"] = "1" if headsup["on"] else "0"
             self.settings["update_check"] = "1" if auto_update["on"] else "0"
             for k, v in hk_vars.items():
                 self.settings["hotkey_" + k] = v.get().strip() or HOTKEY_DEFAULTS[k]
             self.saves.save_settings(self.settings)
-            self.state = C.LogState(self.data, self.settings["character"])
+            self.state = self.new_state()
             self.open_log()
             self.loaded_char = None
             self.load_character()

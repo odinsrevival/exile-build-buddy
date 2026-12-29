@@ -81,9 +81,11 @@ First start: it looks for Client.txt in the usual Steam and standalone
 folders. If it can't find it, Settings opens: click Browse and pick
 "Client.txt" in the "logs" folder inside your Path of Exile 2 install.
 
-Pick your character: Settings > click your character in "Characters in your
-game log" > Save. (Left empty, it follows whoever levelled up last, which
-picks the wrong one if you have several characters or play in a party.)
+Pick your character: click "switch" beside the character's name on the main
+window, then click yours. Do this each time you change character: the game log
+doesn't say who you logged in with, only who levels up. Characters you've picked
+before also switch by themselves when they level up; other players' don't.
+("Follow whoever levels up last" can pick a party member by mistake.)
 
 Each character remembers its own build. The first time it sees a character,
 it picks the build made for that class (Sorceress -> Ice Nova, Shadow ->

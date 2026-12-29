@@ -1,5 +1,10 @@
 # Changes
 
+## v1.1.0
+
+- Changing character: click "switch" beside the character's name on the main window and pick yours. Its build, route and gear load right away.
+- Once you've picked a character, the buddy also switches to it by itself when it levels up. A party member's level-up doesn't.
+
 ## v1.0.2
 
 - Add a build: "From a file" is now bold and in quotation marks in the instructions, so it's easier to spot.
