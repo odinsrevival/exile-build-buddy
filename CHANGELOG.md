@@ -1,5 +1,14 @@
 # Changes
 
+## v1.0.1
+
+Route fixes for Acts 5 and 6, from other current guides (Maxroll's doesn't cover them yet):
+
+- Act 5: talk to Innocence in the Eternal Pantheon, and place four busts to reach Siro.
+- Act 5: Ursea, the Profane Colossus, Phanos and Caelus are now marked optional.
+- Act 6: open the cocoon and talk to the person you freed in the first three dreams. Oriana's Dream stays shut until you do.
+- Act 6: the last +2 Weapon Set points now sit at the Ziggurat Refuge, where most guides say Doryani gives you the book.
+
 ## v1.0.0
 
 - One .exe with everything inside it, from GitHub's Releases page.

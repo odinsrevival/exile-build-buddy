@@ -17,6 +17,14 @@ rr = C.route_rewards(data)
 placed = {r["id"] for rs in rr.values() for r in rs}
 check("every reward placed on a route step", sorted(r["id"] for r in data.rewards if r["id"] not in placed), [])
 check("rewards only on first visit", "a1s7" in rr, False)
+notes = {st["zone"]: st["note"] for st in data.route if st["act"] >= 5}
+check("Act 5 optional bosses say so", [z for z in ("Slums of Theopolis", "Plaza of Patrons", "Eternal Pantheon",
+      "The Hallowed Tombs") if "optional" not in notes[z]], [])
+check("Act 5 needed steps", ["Innocence" in notes["Eternal Pantheon"], "busts" in notes["Estate of the High Templar"]],
+      [True, True])
+check("Act 6 dreams mention the cocoon", ["cocoon" in notes[z + "'s Dream"] for z in ("Asala", "Doryani", "Tavakai")],
+      [True] * 3)
+check("last book is at the Ziggurat Refuge", [r["id"] for r in rr.get(data.route[-1]["id"], [])], ["a6_pts2"])
 # every zone in the route is a known zone (catches typos)
 known = {C.norm_zone(z) for a in data.acts.values() for z in a["zones"]}
 check("route zones are known zone names", sorted({st["zone"] for st in data.route if st["key"] not in known}), [])

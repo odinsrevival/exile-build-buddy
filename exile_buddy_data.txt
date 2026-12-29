@@ -52,7 +52,8 @@
 #   flags: town, opt (optional side zone), again (second visit)
 #   Acts 1-4 follow Maxroll's 1.0 campaign walkthrough (maxroll.gg,
 #   updated 12 Dec 2026). Maxroll hasn't written Acts 5-6 yet; those
-#   follow other 1.0 guides (gamertagmythras.com, outputlag.com).
+#   follow other 1.0 guides (gamertagmythras.com, outputlag.com,
+#   raiddex.com, overgear.com, keengamer.com).
 #   Notes are short summaries in my own words, not Maxroll's text.
 # =====================================================================
 
@@ -1038,7 +1039,7 @@ reward = a5_pts1 | 5 | The Grand Arena | Kill Thrax, Cyclops of Trarthus, return
 reward = a5_spirit | 5 | Blighted Crypt | Kill the Blighted Revulsion, use the Gemcrust Skull | +40 Spirit
 reward = a5_pts2 | 5 | Den of Pleasure | Kill Armando, the Showman | +2 Weapon Set points
 reward = a6_pts1 | 6 | Oriana's Dream | Kill Oriana, the Fractured (wait for the drop) | +2 Weapon Set points
-reward = a6_pts2 | 6 | Nexus of Nightmare | Kill The Beast, check your inventory | +2 Weapon Set points
+reward = a6_pts2 | 6 | The Ziggurat Refuge | After the Beast, talk to Doryani for the book (or check your bags) | +2 Weapon Set points
 
 # ---------------------------------------------------------------- route
 [route]
@@ -1114,16 +1115,16 @@ step = 4 | Ngakanu | | Fight through to the Heart of the Tribe |
 step = 4 | Heart of the Tribe | | Tavakai ends the act |
 step = 5 | Oriath Harbour | | Kill Odyg, the Watch Sergeant |
 step = 5 | The Hideaway | town | Act 5 town |
-step = 5 | Slums of Theopolis | | Kill Ursea, Matron of the Slumborn |
+step = 5 | Slums of Theopolis | | Find the Cisterns; Ursea is optional |
 step = 5 | The Cisterns | | Kill the Vermin Lord; Elwynian's vial is at the Waterwheel |
-step = 5 | Plaza of Patrons | | Kill the Profane Colossus; the Grand Arena is off here |
+step = 5 | Plaza of Patrons | | The Profane Colossus is optional; the Grand Arena is off here |
 step = 5 | The Grand Arena | opt | Summon Cedrus, kill Thrax, bring Veronica back |
-step = 5 | Eternal Pantheon | | Kill Phanos |
-step = 5 | The Hallowed Tombs | | Kill Caelus; the Blighted Crypt is off here |
+step = 5 | Eternal Pantheon | | Summon Cedrus at the Temple of Innocence, talk to Innocence; Phanos is optional |
+step = 5 | The Hallowed Tombs | | Find the Gardens of Cecilia; the Blighted Crypt is off here; Caelus is optional |
 step = 5 | Blighted Crypt | opt | Break the Heart of the Blight, use the Gemcrust Skull | Uncut Skill Gem
 step = 5 | Gardens of Cecilia | | Head on to the Fallen Estates |
 step = 5 | Fallen Estates | | One way into the Den of Pleasure |
-step = 5 | Estate of the High Templar | | Kill Siro, the Tortured Beast |
+step = 5 | Estate of the High Templar | | Find 4 busts, put them on their plinths in the Dining Hall, then kill Siro |
 step = 5 | The Undercroft | | The other way into the Den of Pleasure |
 step = 5 | Den of Pleasure | opt | Kill Armando in the Theater of Flesh |
 step = 5 | Cradle of the Nine | | Kill Paulius |
@@ -1131,11 +1132,11 @@ step = 5 | The Procession Hall | | Kill Nero |
 step = 5 | Noble Terraces | | Kill Magnus |
 step = 5 | Square of the Saviour | | Lumerius ends the act |
 step = 6 | All That Remains | town | Act 6 town |
-step = 6 | Corrupted Expanse | | Hub with a door to each dream |
-step = 6 | Asala's Dream | | Kill Asala, the Divine Sekhema |
-step = 6 | Doryani's Dream | | Kill Doryani, the Prodigium |
-step = 6 | Tavakai's Dream | | Kill Tavakai |
+step = 6 | Corrupted Expanse | | Do 3 dreams in any order, then see the Hooded One to open Oriana's Dream |
+step = 6 | Asala's Dream | | Kill Asala, open the cocoon, then talk to the freed Asala |
+step = 6 | Doryani's Dream | | Kill Doryani, open the cocoon, then talk to the freed Doryani |
+step = 6 | Tavakai's Dream | | Kill Tavakai, open the cocoon, then talk to the freed Tavakai |
 step = 6 | Oriana's Dream | | Kill Oriana, then wait for the book to drop |
 step = 6 | Domain of the Beast | | Head on to the Nexus of Nightmare |
-step = 6 | Nexus of Nightmare | | Kill the Beast; check your bags for the book |
-step = 6 | The Ziggurat Refuge | town | Endgame town |
+step = 6 | Nexus of Nightmare | | Kill the Beast and check your bags; then see Doryani in the Ziggurat Refuge |
+step = 6 | The Ziggurat Refuge | town | Endgame town; talk to Doryani for the last book if you still need it |

@@ -33,7 +33,7 @@ It only **reads** the game's log file (`logs\Client.txt`) and the clipboard righ
 
 ## Credits
 
-- **Route:** follows [Maxroll's Path of Exile 2 campaign guide](https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide).
+- **Route:** follows [Maxroll's Path of Exile 2 campaign guide](https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide) for Acts 1 to 4. Acts 5 and 6 were put together from [RaidDex](https://raiddex.com/en/path-of-exile-2/guides/act-5), [Overgear](https://overgear.com/guides/poe-2/act-6-walkthrough/), [KeenGamer](https://www.keengamer.com/articles/guides/poe-2-1-0-act-5-walkthrough-all-bosses-quests-and-rewards/), outputlag.com and gamertagmythras.com.
 - **Included builds:** each comes from its guide, linked in the buddy's Build info:
   - Poison Shadow / Infiltrator and Explosive Bleed Master at Arms by p4wnyhof (Mobalytics)
   - Poisonburst Arrow Pathfinder, Poisonburst Arrow Acolyte of Chayula and Essence Drain Lich (Maxroll)
