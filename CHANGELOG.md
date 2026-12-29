@@ -1,5 +1,9 @@
 # Changes
 
+## v1.0.2
+
+- Add a build: "From a file" is now bold and in quotation marks in the instructions, so it's easier to spot.
+
 ## v1.0.1
 
 Route fixes for Acts 5 and 6, from other current guides (Maxroll's doesn't cover them yet):

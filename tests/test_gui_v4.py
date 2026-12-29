@@ -200,6 +200,12 @@ check("guide link opens", OPENED[-1].startswith("https://"), True)
 app.poll_log()
 app.show_gear()
 check("gear popup lists ring 1", any("Ring 1:  Blood Loop" in w.kw.get("text", "") for w in alive(tk.Label)), True)
+pob = app.open_pob_import()
+drawn = [k for w in alive(tk.Canvas) for t, a, k in w.items if t == "text"]
+check("Add a build: \"From a file\" is bold and in quotes",
+      [("bold" in k["font"], k["fill"]) for k in drawn if k["text"] == '"From a file"'], [(True, eb.MUTED)])
+check("Add a build: no stars left in the text", any("**" in k["text"] for k in drawn), False)
+pob.kw["protocol_WM_DELETE_WINDOW"]()
 check("no errors", app.error_shown, False)
 WB.events.put(("menu", "quit")); app.poll_events()
 check("quit closes", root.alive, False)

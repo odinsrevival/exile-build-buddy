@@ -9,6 +9,7 @@ github.com/P4wnyhof/p4wny-poe2-companion): its colours, tabs, pills, cards
 and numbered route list, rebuilt in tkinter. No game art is used.
 """
 import os
+import re
 import sys
 import ctypes
 import functools
@@ -765,6 +766,33 @@ class App:
         kw.setdefault("wraplength", px(W))
         return tk.Label(parent, **kw)
 
+    def rich_label(self, parent, text, fg=MUTED, size=9, width=W):
+        """Wrapped text where **words** between double stars are bold and stay on one line.
+        A tk.Label has only one font, so this is drawn on a small canvas."""
+        c = tk.Canvas(parent, bg=parent.cget("bg"), highlightthickness=0, bd=0)
+        fonts = {False: (UI, size), True: (UI, size, "bold")}
+        limit, step = px(width), max(line_height(c, f) for f in fonts.values())
+        lines, x = [[]], 0                  # each line: [text, bold, x] pieces
+        for i, part in enumerate(text.split("**")):
+            bold = i % 2 == 1
+            for word in ([part] if bold else re.findall(r" +|[^ ]+", part)):
+                line = lines[-1]
+                if x and word.strip() and x + text_width(c, word, fonts[bold]) > limit:
+                    line, x = [], 0
+                    lines.append(line)
+                if not line and not word.strip():
+                    continue                # no spaces at the start of a line
+                if line and line[-1][1] == bold:
+                    line[-1][0] += word
+                else:
+                    line.append([word, bold, x])
+                x = line[-1][2] + font_of(c, fonts[bold]).measure(line[-1][0])
+        for n, line in enumerate(lines):
+            for piece, bold, left in line:
+                c.create_text(left, n * step, text=piece, font=fonts[bold], fill=fg, anchor="nw")
+        c.config(width=limit, height=len(lines) * step)
+        return c
+
     def h3(self, parent, text):
         """Small gold upper-case heading, like the companion's section titles."""
         return self.label(parent, text=text.upper(), fg=GOLD, font=F_H3)
@@ -1520,7 +1548,7 @@ class App:
                      "Nothing changes until you click Update build.")
         elif from_file:
             intro = ("This build came from a build file, and Mobalytics pages can't be read. On the guide, "
-                     "click Download Build File again, then click From a file here and pick it to see what "
+                     "click Download Build File again, then click **\"From a file\"** here and pick it to see what "
                      "changed. Nothing changes until you click Update build.")
         elif old:
             intro = ("This build came from a Path of Building code, so there's no link to check. Paste its "
@@ -1528,9 +1556,9 @@ class App:
         else:
             intro = ("Paste a Maxroll guide or planner link, or a Path of Building code (in Path of "
                      "Building 2: Import/Export Build > Generate > Copy), or a pobb.in, poe.ninja, "
-                     "pob.codes or poe2db link. Or click From a file for a build file: Mobalytics' "
+                     "pob.codes or poe2db link. Or click **\"From a file\"** for a build file: Mobalytics' "
                      "Download Build File, or one from the game's Build Planner.")
-        self.label(body, text=intro, fg=MUTED, font=F_SMALL).pack(fill="x", pady=(px(8), px(4)))
+        self.rich_label(body, intro).pack(anchor="w", pady=(px(8), px(4)))
         box = tk.Text(body, height=4, width=60, bg=INPUT, fg=TEXT, insertbackground=GOLD2, relief="flat",
                       wrap="char", font=(UI, 9), highlightthickness=1, highlightbackground=LINE,
                       highlightcolor=GOLD, padx=px(4), pady=px(3))

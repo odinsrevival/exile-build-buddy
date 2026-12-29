@@ -171,7 +171,7 @@ P.fetch = lambda url, timeout=20: fetched.append(url) or ""
 win = app.open_pob_import()
 ui = win.pob
 check("window title", win.kw.get("title"), "Exile Build Buddy - Add a build")
-check("intro mentions build files", any("From a file" in (w.kw.get("text") or "") for w in alive(tk.Label)), True)
+check("intro mentions build files", any('"From a file"' in w.texts() for w in alive(tk.Canvas)), True)
 check("From a file button", any(getattr(w, "text", None) == "From a file" for w in alive(tk.Canvas)), True)
 ui["box"].insert("1.0", LINK)
 ui["read"]()
