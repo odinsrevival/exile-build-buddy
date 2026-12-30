@@ -5,6 +5,7 @@
 - Skills tab: pick which version of a build you're following. Click one at the top, then "Follow this one". It stays there until you change it, and each character remembers its own.
 - "Switch automatically" goes back to the buddy switching for you as you level.
 - Add a build: you don't need to know when every version starts any more. Leave the box empty and pick that one yourself when you're ready.
+- Settings, Add a build and Check for updates now have the buddy's own title bar, not the plain Windows one. Drag it to move the window; the dash rolls the window up to its title bar.
 
 ## v1.1.1
 

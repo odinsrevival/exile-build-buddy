@@ -64,6 +64,7 @@ class Widget:
     def update_idletasks(self): pass
     def click(self): return self.binds["<Button-1>"](None)
     def focus_set(self): pass
+    def focus_force(self): pass
     def winfo_exists(self): return self.alive
     def protocol(self, name, fn=None): self.kw["protocol_" + name] = fn
 class Tk(Widget):

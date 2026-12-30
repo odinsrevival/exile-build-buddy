@@ -672,6 +672,7 @@ class App:
         self.pending_sizes = None
         self.headsup_hidden = None          # the step whose heads-up you closed
         self.act_warning = ""               # rewards left behind in the act you just left
+        self.settings_win = None
         self.pob_win = None
         self.update_job = None               # a check or download in progress
         self.update_found = None             # the newer release, once seen
@@ -1270,16 +1271,99 @@ class App:
         top.geometry("+%d+%d" % (x, self.root.winfo_y()))
         box = RoundBox(top, BG, radius=10, pad=(0, 0), outer=KEY, fit=True)
         box.pack()
-        bar = tk.Frame(box.inner, bg=BG, padx=px(8), pady=px(5))
-        bar.pack(fill="x")
-        tk.Label(bar, text="\u25c6", bg=BG, fg=GOLD, font=F_BODY).pack(side="left")
-        tk.Label(bar, text=title, bg=BG, fg=TEXT, font=F_BOLD, padx=px(4)).pack(side="left")
-        RButton(bar, "\u2715", self.close_popup, small=True, width=28).pack(side="right")
-        tk.Frame(box.inner, bg=LINE, height=1).pack(fill="x")
+        self.title_bar(top, box.inner, title, ("\u2715", self.close_popup))
         body = tk.Frame(box.inner, bg=BG, padx=px(12), pady=px(8))
         body.pack(fill="both", expand=True)
         self.popup = top
         return body
+
+    def title_bar(self, win, parent, title, *buttons):
+        """The buddy's own title bar for a frameless window: drag it to move the window.
+        buttons = (text, command), left to right. Returns the line under the bar."""
+        bar = tk.Frame(parent, bg=BG, padx=px(8), pady=px(5))
+        bar.pack(fill="x")
+        ctrl = tk.Frame(bar, bg=BG)
+        ctrl.pack(side="right")                 # packed first, so a long title never squeezes it
+        for text, command in buttons:
+            RButton(ctrl, text, command, small=True, width=28).pack(side="left", padx=(px(4), 0))
+        gem = tk.Label(bar, text="\u25c6", bg=BG, fg=GOLD, font=F_BODY)
+        gem.pack(side="left")
+        name = tk.Label(bar, text=title, bg=BG, fg=TEXT, font=F_BOLD, padx=px(4))
+        name.pack(side="left")
+        grab = {"x": 0, "y": 0}
+
+        def press(e):
+            grab.update(x=e.x_root - win.winfo_x(), y=e.y_root - win.winfo_y())
+
+        def drag(e):
+            win.geometry("+%d+%d" % (e.x_root - grab["x"], e.y_root - grab["y"]))
+
+        for w in (bar, gem, name):
+            w.bind("<ButtonPress-1>", press)
+            w.bind("<B1-Motion>", drag)
+        line = tk.Frame(parent, bg=LINE, height=1)
+        line.pack(fill="x")
+        return line
+
+    def make_window(self, title, close):
+        """A window that stays open until you close it (Settings, Add a build), in the overlay's
+        style. It starts hidden: fill .body, then call place_window. The dash rolls it up to its
+        title bar, since a frameless window has no taskbar button to minimise to."""
+        win = tk.Toplevel(self.root)
+        win.withdraw()
+        win.title(TITLE + " - " + title)        # not shown, but poll_focus knows our windows by it
+        win.overrideredirect(True)
+        win.attributes("-topmost", True)
+        win.configure(bg=KEY)
+        try:
+            win.attributes("-transparentcolor", KEY)
+        except tk.TclError:
+            pass
+        win.protocol("WM_DELETE_WINDOW", close)     # Alt+F4
+        box = RoundBox(win, BG, radius=10, pad=(0, 0), outer=KEY, fit=True)
+        box.pack()
+        win.rolled = False
+
+        def roll(up=None):
+            up = not win.rolled if up is None else up
+            if up == win.rolled:
+                return
+            win.rolled = up
+            if up:
+                line.configure(width=win.body.winfo_width())    # the bar keeps the window's width
+                win.body.pack_forget()
+            else:
+                win.body.pack(fill="both", expand=True)
+                line.configure(width=1)
+
+        win.roll = roll
+        line = self.title_bar(win, box.inner, title, ("\u2014", roll), ("\u2715", close))
+        win.body = tk.Frame(box.inner, bg=BG, padx=px(14), pady=px(10))
+        win.body.pack(fill="both", expand=True)
+        return win
+
+    def place_window(self, win):
+        """Show a make_window window beside the overlay, and keep its bottom edge on the screen
+        when it grows (its Save and Add buttons are down there)."""
+        win.update_idletasks()
+        width, height = win.winfo_reqwidth(), win.winfo_reqheight()
+        x = self.root.winfo_x() + self.root.winfo_width() + px(6)
+        if x + width > self.root.winfo_screenwidth():
+            x = max(0, self.root.winfo_x() - width - px(6))
+        bottom = self.root.winfo_screenheight() - px(48)        # clear of the taskbar
+        win.geometry("+%d+%d" % (x, max(0, min(self.root.winfo_y(), bottom - height))))
+        last = {"h": height}
+
+        def resized(e):
+            if e.widget is not win or e.height == last["h"]:
+                return
+            grew, last["h"] = e.height > last["h"], e.height
+            if grew and 0 < win.winfo_y() < bottom < win.winfo_y() + e.height:
+                win.geometry("+%d+%d" % (win.winfo_x(), max(0, bottom - e.height)))
+
+        win.bind("<Configure>", resized)
+        win.deiconify()
+        win.lift()
 
     def info_popup(self, title, rows, links=()):
         body = self.make_popup(title)
@@ -1562,41 +1646,26 @@ class App:
         if self.pob_win is not None:
             try:
                 if update is None and getattr(self.pob_win, "update_id", None) is None:
-                    self.pob_win.deiconify()        # the add window: keep what you typed
+                    self.pob_win.roll(False)        # the add window: keep what you typed
+                    self.pob_win.deiconify()
                     self.pob_win.lift()
                     return
                 self.pob_win.destroy()
             except tk.TclError:
                 pass
             self.pob_win = None
-        win = tk.Toplevel(self.root)
-        self.pob_win = win
-        win.update_id = update
         link0 = old["guide"] if old and P.find_link(old["guide"] or "") else ""
         from_file = bool(old and not link0 and (P.mobalytics_hint(old["guide"] or "") or
                                                 "build file" in (old.get("skills_note") or "")))
         heading = ("Check for updates: " + old["name"]) if old else "Add a build"
-        win.title(TITLE + " - " + heading)
-        win.configure(bg=BG)
-        win.attributes("-topmost", True)
-        win.resizable(False, False)
-        if IS_WIN and os.path.isfile(ICON_PATH):
-            try:
-                win.iconbitmap(ICON_PATH)
-            except tk.TclError:
-                pass
 
         def closed():
             self.pob_win = None
             win.destroy()
 
-        win.protocol("WM_DELETE_WINDOW", closed)
-        body = tk.Frame(win, bg=BG, padx=px(14), pady=px(10))
-        body.pack(fill="both", expand=True)
-        top = tk.Frame(body, bg=BG)
-        top.pack(fill="x")
-        tk.Label(top, text="\u25c6", bg=BG, fg=GOLD, font=F_BODY).pack(side="left")
-        tk.Label(top, text=heading, bg=BG, fg=TEXT, font=F_BOLD, padx=px(4)).pack(side="left")
+        win = self.pob_win = self.make_window(heading, closed)
+        win.update_id = update
+        body = win.body
         if old and link0:
             intro = ("Reading the build again from its link, to show what changed since you added it. "
                      "Nothing changes until you click Update build.")
@@ -1721,7 +1790,8 @@ class App:
             self.link(buttons, "Open the guide", lambda: webbrowser.open(old["guide"])).pack(
                 side="left", padx=(px(8), 0))
         RButton(buttons, "Cancel", closed, small=True).pack(side="right")
-        box.focus_set()
+        self.place_window(win)
+        box.focus_force()       # Windows doesn't give a frameless window the keyboard by itself
         win.pob = {"box": box, "read": read_it, "paste": paste, "status": status, "result": result, "state": st,
                    "from_files": from_files}
         if link0:
@@ -2753,18 +2823,15 @@ class App:
     # ========================================================== settings
     def open_settings(self, message=""):
         self.close_popup()
-        win = tk.Toplevel(self.root)
-        win.title(TITLE + " - Settings")
-        win.configure(bg=BG)
-        win.attributes("-topmost", True)
-        win.resizable(False, False)
-        if IS_WIN and os.path.isfile(ICON_PATH):
-            try:
-                win.iconbitmap(ICON_PATH)
-            except tk.TclError:
-                pass
-        body = tk.Frame(win, bg=BG, padx=px(14), pady=px(10))
-        body.pack(fill="both", expand=True)
+        if self.settings_win is not None:
+            self.settings_win.destroy()
+
+        def closed():
+            self.settings_win = None
+            win.destroy()
+
+        win = self.settings_win = self.make_window("Settings", closed)
+        body = win.body
         path_var = tk.StringVar(value=self.settings.get("client_path", ""))
         char_var = tk.StringVar(value=self.settings.get("character", ""))
         hk_vars = {k: tk.StringVar(value=self.settings.get("hotkey_" + k, HOTKEY_DEFAULTS[k])) for k in HOTKEY_DEFAULTS}
@@ -2777,10 +2844,6 @@ class App:
                             insertbackground=GOLD2, relief="flat", font=F_BODY,
                             highlightthickness=1, highlightbackground=LINE, highlightcolor=GOLD)
 
-        top = tk.Frame(body, bg=BG)
-        top.pack(fill="x")
-        tk.Label(top, text="\u25c6", bg=BG, fg=GOLD, font=F_BODY).pack(side="left")
-        tk.Label(top, text="Settings", bg=BG, fg=TEXT, font=F_BOLD, padx=px(4)).pack(side="left")
         if message:
             box, lbl = self.note_box(body, GOLD)
             lbl.config(text=message)
@@ -2899,7 +2962,7 @@ class App:
             self.loaded_char = None
             self.load_character()
             self.refresh_all()
-            win.destroy()
+            closed()
             if not self.tail:
                 self.show_message("No game log", ["That Client.txt path doesn't exist, so campaign tracking is off.",
                                                   "The item check still works."], "warn")
@@ -2907,7 +2970,8 @@ class App:
         buttons = tk.Frame(body, bg=BG)
         buttons.pack(fill="x", pady=(px(14), 0))
         RButton(buttons, "Save", save, on=True, bold=True).pack(side="right")
-        RButton(buttons, "Cancel", win.destroy).pack(side="right", padx=(0, px(6)))
+        RButton(buttons, "Cancel", closed).pack(side="right", padx=(0, px(6)))
+        self.place_window(win)
 
     # ============================================================= updating the buddy
     def check_for_update(self, quiet=False, done=None):

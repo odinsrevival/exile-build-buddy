@@ -114,6 +114,8 @@ across the top (Route, XP, Skills, Item check, and the gear for Settings).
       the dash    hide (Ctrl+Alt+B, the taskbar button or the tray icon
                   brings it back)
       the x       close (or right-click the taskbar button > Close window)
+  * Settings and Add a build have the same title bar. There, the dash rolls
+    the window up to its title bar; click it again to open it.
   * Click the build name to pick a build, or use the arrows beside it.
   * It hides itself when you switch away from the game (Settings to turn
     that off).
