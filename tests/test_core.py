@@ -260,4 +260,20 @@ check("gear roundtrip", C.parse_item(s.load_gear("Grim:ly")["ring1"]).name, "Blo
 check("missed", [x["id"] for x in C.missed_rewards(data, 2, {"a1_cold"})], ["a1_pts1", "a1_spirit", "a1_pts2", "a1_life"])
 check("notes act 3 shadow", C.build_notes(sh, 3)[0].startswith("Whirling Blades"), True)
 check("notes act 5 shadow", C.build_notes(sh, 5)[0].startswith("Switch to Evasion"), True)
+
+# ---- a guide with the same weapon type in both weapon sets: weapon set 1 comes first
+def hand_item(cls, base, mod):
+    return "Item Class: %s\nRarity: Rare\nHate Crack\n%s\n--------\nItem Level: 12\n--------\n%s\n" % (cls, base, mod)
+minions = dict(data.builds["lich"], weapons=[("Sceptres", 0)], offhands=[("Crest Shields", 0)],
+               weapon2=["Sceptres", "Crest Shields", "Staves"])
+SCEPTRE = C.parse_item(hand_item("Sceptres", "Rattling Sceptre", "+33 to maximum Mana"))
+CREST = hand_item("Crest Shields", "Blazon Crest Shield", "+8 to Strength")
+r = C.evaluate(SCEPTRE, data, minions, 1, 14, {"weapon2": CREST})
+check("sceptre in both sets: main hand first, set 2 still offered", r["slots"], ["main", "weapon2"])
+check("not compared with the shield saved as weapon set 2", r["verdict"], "NO SAVED MAIN HAND")
+r = C.evaluate(SCEPTRE, data, minions, 1, 14, {"main": hand_item("Sceptres", "Rattling Sceptre", "+5 to maximum Mana"), "weapon2": CREST})
+check("compared with the saved main hand", (r["best"], r["verdict"]), ("main", "UPGRADE"))
+check("shield in both sets: off hand first", C.evaluate(C.parse_item(CREST), data, minions, 1, 14, {})["slots"], ["off", "weapon2"])
+STAFF = C.parse_item(hand_item("Staves", "Chiming Staff", "+33 to maximum Mana"))
+check("a type only in set 2 stays there", C.evaluate(STAFF, data, minions, 1, 14, {})["slots"], ["weapon2"])
 print("\nFAILURES:", fails)

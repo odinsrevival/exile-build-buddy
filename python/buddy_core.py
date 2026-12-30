@@ -648,7 +648,9 @@ def slot_for(item, build, act):
     if max_act and act and act > max_act:
         note = "The guide only uses %s up to Act %d." % (cls, max_act)
     if cls in build["weapon2"]:
-        return ["weapon2"], "", "Weapon set 2 item."
+        if cls not in w and cls not in o:
+            return ["weapon2"], "", "Weapon set 2 item."
+        note = (note + " " if note else "") + "The guide uses %s in weapon set 2 as well." % cls
     if cls in w and cls in o:
         return ["main", "off"], "", note
     if cls in w:
@@ -767,7 +769,9 @@ def _evaluate(item, data, build, act, char_level, gear):
     sc = score(vals, build)
     res["score"] = sc
     slots, problem, note = slot_for(item, build, act)
-    res["slots"] = slots
+    # a type the guide has in both weapon sets is compared with set 1, and can be saved to either
+    also_two = bool(slots) and slots[0] in ("main", "off") and item.cls in build["weapon2"]
+    res["slots"] = slots + (["weapon2"] if also_two else [])
     for uname, ubase, why in build["uniques"]:
         if item.rarity == "Unique" and (item.name.lower() == uname.lower() or item.base.lower() == ubase.lower()):
             if item.name.lower() == uname.lower():

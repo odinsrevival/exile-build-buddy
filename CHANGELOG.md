@@ -1,5 +1,11 @@
 # Changes
 
+## v1.2.1
+
+- Item check: when a guide uses the same weapon type in both weapon sets (like sceptres in Maxroll's Minion Army Lich), the buddy now treats it as your main hand. Before, it only let you save it as weapon set 2. Shields had the same problem and now go to your off hand.
+- You can still press "Save as weapon set 2" for those items.
+- If you saved a main-hand weapon or shield as weapon set 2, copy it again with Ctrl+C and save it to the right hand.
+
 ## v1.2.0
 
 - Skills tab: pick which version of a build you're following. Click one at the top, then "Follow this one". It stays there until you change it, and each character remembers its own.
