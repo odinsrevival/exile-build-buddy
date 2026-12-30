@@ -81,7 +81,8 @@ real test is the first update after v1.0.0; ask the owner how it went.
 
 ## Saves
 
-- The .exe keeps them in `%APPDATA%\Exile Build Buddy`: `settings.txt`, one folder per character, `my_builds.txt` (added
+- The .exe keeps them in `%APPDATA%\Exile Build Buddy`: `settings.txt`, one folder per character (its
+  `stage_picks.txt` is the build stage they chose to follow), `my_builds.txt` (added
   builds), `filter rules/`, copies of `poe2filter rules/`, and `error_log.txt`. On first start it copies a `buddy_saves`
   folder from beside the .exe (the old folder version).
 - Run from the Python files, everything stays in `buddy_saves/` beside `python/`.

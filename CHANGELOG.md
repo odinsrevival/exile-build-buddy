@@ -1,5 +1,11 @@
 # Changes
 
+## v1.2.0
+
+- Skills tab: pick which version of a build you're following. Click one at the top, then "Follow this one". It stays there until you change it, and each character remembers its own.
+- "Switch automatically" goes back to the buddy switching for you as you level.
+- Add a build: you don't need to know when every version starts any more. Leave the box empty and pick that one yourself when you're ready.
+
 ## v1.1.1
 
 - Adding a Maxroll build now finds more of its uniques. Maxroll often leaves out a unique's name, and the buddy skipped those, so they were missing from Build info and the filter rules.

@@ -85,7 +85,7 @@ cases = [("Leveling", 0, 3, "start"), ("Act 3", 1, 3, "act 3"), ("Endgame", 2, 3
 check("guess when a set starts", [P.guess_when(t, i, n) for t, i, n, _ in cases], [w for *_x, w in cases])
 
 # ---- the buddy's build
-check("unclear start is refused", "Say when" in (raises(P.make_build, data, info, "X", ["start", "", "endgame"]) or ""), True)
+check("unclear start is refused", "Say when" in (raises(P.make_build, data, info, "X", ["start", "soon", "endgame"]) or ""), True)
 b = P.make_build(data, info, "Frosty | Chrono", ["start", "act 3", "endgame"], "https://pobb.in/AbC12")
 check("name ('|' can't break the file)", b["name"], "Frosty / Chrono")
 check("id", b["id"], "pob_frosty_chrono")

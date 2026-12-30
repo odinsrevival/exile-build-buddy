@@ -904,12 +904,13 @@ def make_id(data, name):
 
 
 def make_build(data, info, name, whens, link=""):
-    """The buddy's build from what read() found. whens: when each skill set starts."""
+    """The buddy's build from what read() found. whens: when each skill set starts; empty means
+    only when the person picks it on the Skills tab."""
     whens = [" ".join(w.lower().split()) for w in whens]
     for i, w in enumerate(whens):
-        if not WHEN_RE.match(w):
+        if w and not WHEN_RE.match(w):
             raise ImportError_("Say when '%s' starts: start, level 30, act 3, endgame, or skip to leave it "
-                               "out." % info["sets"][i]["title"])
+                               "out. Not sure? Leave the box empty." % info["sets"][i]["title"])
     b = C._new_build(make_id(data, name))
     b["name"] = " ".join(name.replace("|", "/").split()) or default_name(info)
     b["guide"] = link
@@ -924,20 +925,26 @@ def make_build(data, info, name, whens, link=""):
                         + " bases (from the build's gear)") if info["armour"] else ""
     b["uniques"] = list(info["uniques"])
     b["weights"], _found = suggest_weights(data, info)
-    order = sorted((i for i in range(len(info["sets"])) if whens[i] != "skip"), key=lambda i: _when_key(whens[i], i))
+    keys, last = {}, 0                       # one without a start stays after the one before it in the guide
+    for i, w in enumerate(whens):
+        if w != "skip":
+            last = _when_key(w, i)[0] if w else last
+            keys[i] = (last, i)
+    order = sorted(keys, key=keys.get)
     had, reminders = set(), {}
     for i in order:
         s = info["sets"][i]
-        start = start_level(whens[i])
+        start = keys[i][0]
         skills = []
         for x in s["skills"]:
             lvl = x.get("level") or 0
             tag = x["tag"] or (("from level %d" % lvl) if lvl > max(start, 1) else "")
             skills.append({"name": x["name"], "supports": list(x["supports"]), "tag": tag})
-            if lvl > max(start, 1) and x["name"].lower() not in had:      # a skill joining mid-stage
+            if whens[i] and lvl > max(start, 1) and x["name"].lower() not in had:      # a skill joining mid-stage
                 reminders.setdefault(lvl, (s["title"], []))[1].append(x["name"])
-        had |= {x["name"].lower() for x in s["skills"]}
-        b["stages"].append({"cond": C.parse_stage_cond(whens[i]), "name": s["title"], "skills": skills,
+        if whens[i]:
+            had |= {x["name"].lower() for x in s["skills"]}
+        b["stages"].append({"cond": C.parse_stage_cond(whens[i] or "pick"), "name": s["title"], "skills": skills,
                             "rotation": list(s.get("rotation") or [])})
     for lvl in sorted(reminders):
         title, skills = reminders[lvl]
@@ -958,7 +965,10 @@ def make_build(data, info, name, whens, link=""):
 
 # ------------------------------------------------------------ checking an added build for updates
 def stage_when(cond):
+    """A stage's start as the form shows it: empty when it only shows if you pick it."""
     kind, n = cond
+    if kind == "pick":
+        return ""
     return kind if kind in ("start", "endgame") else "%s %d" % (kind, n)
 
 
@@ -966,7 +976,7 @@ def update_whens(old, info):
     """When each part of the build read again starts: yours where a stage kept its name,
     otherwise the usual guess."""
     yours = {st["name"]: stage_when(st["cond"]) for st in old["stages"]}
-    return [yours.get(s["title"]) or first_when(info, i) for i, s in enumerate(info["sets"])]
+    return [yours[s["title"]] if s["title"] in yours else first_when(info, i) for i, s in enumerate(info["sets"])]
 
 
 def update_build(data, old, info, whens, link=""):
@@ -1075,7 +1085,7 @@ def build_text(b):
     out.append("skills_note = " + clean(b["skills_note"]))
     for st in b["stages"]:
         kind, n = st["cond"]
-        out.append("stage = %s | %s" % (kind if kind in ("start", "endgame") else "%s %d" % (kind, n),
+        out.append("stage = %s | %s" % (kind if kind in ("start", "endgame", "pick") else "%s %d" % (kind, n),
                                         clean(st["name"]).replace("|", "/")))
         for sk in st["skills"]:
             out.append(("skill = %s | %s | %s" % (clean(sk["name"]), ", ".join(clean(x) for x in sk["supports"]),

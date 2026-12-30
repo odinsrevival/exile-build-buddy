@@ -30,8 +30,10 @@ def _new_build(bid):
 
 
 def parse_stage_cond(value):
-    """'start', 'level 6', 'act 2' or 'endgame' -> (kind, number)."""
+    """'start', 'level 6', 'act 2', 'endgame' or 'pick' (only when you pick it) -> (kind, number)."""
     v = value.strip().lower()
+    if v == "pick":
+        return "pick", 0
     m = re.match(r"(level|act)\s+(\d+)$", v)
     if m:
         return m.group(1), int(m.group(2))
@@ -1053,6 +1055,34 @@ class Saves:
         with open(p, encoding="utf-8-sig") as f:
             return f.read().strip()
 
+    # stage_picks.txt: the stage you chose to follow, one line per build: build id | place | name.
+    # A build that isn't in it switches stages by itself.
+    def _stage_picks(self, character):
+        out = {}
+        p = os.path.join(self.char_dir(character), "stage_picks.txt")
+        if os.path.isfile(p):
+            with open(p, encoding="utf-8-sig") as f:
+                for line in f:
+                    parts = [x.strip() for x in line.split("|", 2)]
+                    if len(parts) == 3 and parts[1].isdigit():
+                        out[parts[0]] = (int(parts[1]), parts[2])
+        return out
+
+    def load_stage_pick(self, character, build_id):
+        return self._stage_picks(character).get(build_id)
+
+    def save_stage_pick(self, character, build_id, pick):
+        """pick: (place, name), or None to go back to switching by itself."""
+        picks = self._stage_picks(character)
+        if picks.get(build_id) == pick:
+            return
+        picks.pop(build_id, None)
+        if pick:
+            picks[build_id] = pick
+        with open(os.path.join(self.char_dir(character), "stage_picks.txt"), "w", encoding="utf-8") as f:
+            for bid, (i, name) in picks.items():
+                f.write("%s | %d | %s\n" % (bid, i, name))
+
     def save_char_build(self, character, build_id):
         if not character:
             return
@@ -1105,11 +1135,12 @@ def stage_applies(cond, level, act, endgame):
         return endgame or act >= n
     if kind == "endgame":
         return endgame
-    return True
+    return kind != "pick"
 
 
 def current_stage(build, level, act, endgame):
-    """Index of the guide stage that fits you now: the last one whose start you've reached."""
+    """Index of the guide stage that fits you now: the last one whose start you've reached.
+    Stages without a start ('pick') are never chosen here."""
     idx = 0
     for i, st in enumerate(build["stages"]):
         if stage_applies(st["cond"], level or 0, act or 0, endgame):
@@ -1120,7 +1151,24 @@ def current_stage(build, level, act, endgame):
 def stage_start(st):
     kind, n = st["cond"]
     return {"level": "from level %d" % n, "act": "from Act %d" % n,
-            "endgame": "endgame", "start": "from the start"}[kind]
+            "endgame": "endgame", "start": "from the start", "pick": "when you pick it"}[kind]
+
+
+def plain_name(name):
+    """A stage's name as it reads back from a file."""
+    return " ".join(name.replace("|", "/").split())
+
+
+def find_stage(build, pick):
+    """Index of the stage a saved pick (place, name) means, or None. The name decides, so a pick
+    survives an update that moves the stages; the place only tells apart stages with the same name."""
+    if not pick:
+        return None
+    i, name = pick
+    names = [plain_name(st["name"]) for st in build["stages"]]
+    if 0 <= i < len(names) and names[i] == name:
+        return i
+    return names.index(name) if name in names else None
 
 
 def stage_changes(build, idx):

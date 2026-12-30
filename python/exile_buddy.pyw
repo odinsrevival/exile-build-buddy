@@ -664,6 +664,7 @@ class App:
         self.popup = None
         self.tab_spans = []
         self.view_stage = None
+        self.stage_pick = None              # the stage you chose to follow; None: it switches by itself
         self.banner_on = False
         self.banner_text = ""
         self.banner_tab = None
@@ -1388,6 +1389,7 @@ class App:
             self.tracker.load(self.saves.load_route(ch))
             self.route_offset = None
             self.view_stage = None
+            self.load_stage_pick()
             self.pick_build_for(ch)
 
     def pick_build_for(self, ch):
@@ -1422,6 +1424,7 @@ class App:
         self.settings["build"] = bid
         self.saves.save_settings(self.settings)
         self.view_stage = None
+        self.load_stage_pick()
         self.update_build_label()
         self.refresh_all()
         if self.last_item:
@@ -1753,9 +1756,11 @@ class App:
                      bg=BG, fg=GOLD2 if i in new else MUTED, font=F_SMALL).grid(row=i, column=2, sticky="w",
                                                                                padx=(px(8), 0))
         self.label(result, text="Write start, level 30, act 3 or endgame (or skip to leave one out). The "
-                                "Skills tab shows the set for where you are, and a reminder pops up when the "
-                                "next one starts.",
+                                "Skills tab switches to each one by itself when it starts.",
                    fg=MUTED, font=F_SMALL).pack(fill="x", pady=(px(4), 0))
+        self.label(result, text="Not sure? Leave the box empty. You can pick that one yourself on the Skills "
+                                "tab whenever you're ready for it.",
+                   fg=GOLD2, font=F_SMALL).pack(fill="x", pady=(px(2), 0))
         return when_vars
 
     def pob_update_form(self, win, result, info, link, say, bid):
@@ -1868,6 +1873,7 @@ class App:
             self.data.build_order.append(b["id"])
             self.pob_win = None
             win.destroy()
+            self.saves.save_stage_pick(self.char_key(), b["id"], None)     # left from a removed build of that name
             self.set_build(b["id"])
             self.show_banner(["Added %s. Skills come from its %s; the item check values the stats on its "
                               "gear. Each character remembers its build." % (
@@ -2115,7 +2121,20 @@ class App:
                F_TINY, MUTED, before=px(8), after=px(4), name="help")
 
     # ============================================================ skills
+    def load_stage_pick(self):
+        """The stage you chose to follow with this character and build (None: it switches by itself)."""
+        self.stage_pick = self.saves.load_stage_pick(self.char_key(), self.settings["build"])
+
+    def stage_picked(self):
+        """Index of the stage you chose to follow, or None."""
+        return C.find_stage(self.build(), self.stage_pick)
+
     def stage_now(self):
+        """The stage you're following: the one you picked, otherwise the one for where you are."""
+        picked = self.stage_picked()
+        return self.stage_auto() if picked is None else picked
+
+    def stage_auto(self):
         b = self.build()
         if not b["stages"]:
             return 0
@@ -2126,6 +2145,12 @@ class App:
     def pick_stage(self, i):
         self.view_stage = i
         self.refresh_skills()
+
+    def set_stage_pick(self, i):
+        """Follow stage i until you change it, or (None) let it switch by itself again."""
+        self.stage_pick = None if i is None else (i, C.plain_name(self.build()["stages"][i]["name"]))
+        self.saves.save_stage_pick(self.char_key(), self.settings["build"], self.stage_pick)
+        self.follow_stage()
 
     def follow_stage(self):
         self.view_stage = None
@@ -2147,7 +2172,7 @@ class App:
             if b["skills_note"]:
                 p.para(b["skills_note"], F_TINY, MUTED, before=px(6), after=px(4), name="src")
             return
-        now = self.stage_now()
+        now, picked = self.stage_now(), self.stage_picked()
         idx = self.view_stage if self.view_stage is not None and self.view_stage < len(stages) else now
         st = stages[idx]
         buttons = [("button", sg["name"] + ("  \u25cf" if (i == now and i != idx) else ""), i == idx,
@@ -2160,12 +2185,28 @@ class App:
             title_w = p.cw - lw - px(8)
         p.h3(st["name"] + " setup", width=title_w, after=px(1), name="title")
         lvl = self.state.char_level
-        if idx == now:
+        if idx == now and picked is not None:
+            sub = "You picked this one, so it stays until you change it. Gold = new in this stage."
+        elif idx == now and st["cond"][0] == "pick":
+            sub = "This one has no start, so pick the one you're on. Gold = new in this stage."
+        elif idx == now:
             sub = "Your stage now (%s%s). Gold = new in this stage." % (
                 C.stage_start(st), (", you're level %d" % lvl) if lvl else "")
         else:
             sub = "Looking at another stage (%s). Gold = new in this stage." % C.stage_start(st)
         p.para(sub, F_SMALL, MUTED, after=px(6), name="sub")
+        follow = []
+        if idx != now:
+            follow.append(("button", "Follow this one", False, "follow", lambda: self.set_stage_pick(idx)))
+        if picked is not None:
+            follow.append(("button", "Switch automatically", False, "auto", lambda: self.set_stage_pick(None)))
+        if follow:
+            p.y += p.flow(0, p.y, p.cw, follow) + px(8)
+        elif len(stages) > 1:
+            later = {sg["cond"][0] for sg in stages[now + 1:]}
+            how = "The next ones have no start, so click the one you're on above when you're ready." \
+                if later == {"pick"} else "Switches by itself as you level. To follow another one, click it above."
+            p.para(how, F_TINY, MUTED, after=px(6), name="how")
         new_sk, new_sup = C.stage_changes(b, idx)
         for sk in st["skills"]:
             key = sk["name"].lower()
@@ -2187,7 +2228,7 @@ class App:
             for n, step in enumerate(st["rotation"], 1):
                 p.note("%d.  %s" % (n, step), GOLD)
             p.named["rotation"] = list(st["rotation"])
-        if idx == now and now + 1 < len(stages):
+        if idx == now and picked is None and now + 1 < len(stages):
             nxt = stages[now + 1]
             p.para("Next setup: %s (%s)." % (nxt["name"], C.stage_start(nxt)), F_SMALL, MUTED,
                    before=px(4), name="next")
@@ -2585,7 +2626,7 @@ class App:
     def poll_log(self):
         try:
             if self.tail:
-                before = (self.state.character, self.state.char_level, self.settings["build"], self.stage_now())
+                before = (self.state.character, self.state.char_level, self.settings["build"], self.stage_auto())
                 for line in self.tail.read_new_lines():
                     self.state.feed(line)
                 events, self.state.events = self.state.events, []
@@ -2637,8 +2678,12 @@ class App:
             return
         notes = C.due_reminders(self.build(), old_level, self.state.char_level)
         stages = self.build()["stages"]
-        new_stage = self.stage_now()
-        if stages and new_stage > old_stage:
+        new_stage, picked = self.stage_auto(), self.stage_picked()
+        if stages and new_stage > old_stage and picked is not None:
+            if new_stage > picked:                  # behind or on the one you picked: nothing to say
+                notes.append("The guide's %s setup starts about now. You're staying on %s, the one you picked; "
+                             "change it on the Skills tab." % (stages[new_stage]["name"], stages[picked]["name"]))
+        elif stages and new_stage > old_stage:
             notes.append("New skill setup in the guide: %s. Click here to see what changed." % stages[new_stage]["name"])
         if notes:
             self.show_banner(notes, "skills")

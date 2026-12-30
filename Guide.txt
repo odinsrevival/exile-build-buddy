@@ -174,6 +174,11 @@ Skills tab
   * The buttons at the top are the guide's stages (Levels 1-5, Level 6,
     Act 1 ... Early endgame). Yours is highlighted; click another to look
     ahead, then "Back to my stage".
+  * The buddy switches stages by itself as you level. To choose one
+    yourself, click it and then "Follow this one": it stays there until
+    you follow another or click "Switch automatically". Each character
+    remembers its own choice. If the guide's next setup starts while
+    you're on one you picked, a banner says so.
   * Each skill shows its supports. Gold = new in this stage, so you can see
     what to change. "NEW" marks a skill you didn't use before.
   * Rotation: how to play that stage.
@@ -305,7 +310,9 @@ From Maxroll or Path of Building (the easy way)
   3. Check the name, and when each part starts: write start, level 30,
      act 3 or endgame, or skip to leave a part out. It guesses from the
      names ("Campaign", "Act 3", "Mapping", "Min Max"...) and from Maxroll's
-     own start levels. Then Add build.
+     own start levels. If you don't know when a part starts, leave its box
+     empty: the buddy won't switch to it by itself, and you pick it on the
+     Skills tab ("Follow this one"). Then Add build.
   What it takes: class and ascendancy (so a character of that class picks
   it), one Skills-tab stage per Maxroll planner variant (Campaign, Mapping,
   ...) or PoB skill set, each skill's supports, Maxroll's rotations, the
@@ -397,7 +404,8 @@ saves folder (%APPDATA%\Exile Build Buddy). To add one:
               get this build automatically
      reminder LEVEL | text   pops up when you reach that level
      stage    WHEN | name    a stage of the skill setup; WHEN is start,
-              level N, act N or endgame. The lines after it belong to it:
+              level N, act N, endgame, or pick (only when you pick it on
+              the Skills tab). The lines after it belong to it:
        skill    Skill | Support, Support | tag (e.g. weapon set 2)
        rotation one step of how to play that stage
      The Ice Nova build is a full example.
