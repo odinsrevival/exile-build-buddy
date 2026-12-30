@@ -395,7 +395,7 @@ def names():
     """Gem names, stat ids and item folders from game_names.txt (made from Path of Building's data)."""
     if not _NAMES:
         _NAMES.update({"gem": {}, "stat": {}, "base": [], "item": {}, "rolls": {}, "by_name": {},
-                       "base_info": {}, "unique": {}})
+                       "base_info": {}, "unique": {}, "unique_on": {}})
         here = os.path.dirname(os.path.abspath(__file__))
         for folder in (here, getattr(sys, "_MEIPASS", ""), os.path.dirname(sys.executable)):
             path = os.path.join(folder, "game_names.txt")
@@ -420,6 +420,7 @@ def names():
                             _NAMES["base_info"].setdefault(parts[1].lower(), _NAMES["item"][parts[0].lower()])
                         elif kind == "unique" and len(parts) >= 2:
                             _NAMES["unique"][parts[0].lower()] = parts[1]
+                            _NAMES["unique_on"].setdefault(parts[1].lower(), []).append(parts[0])
                         elif kind == "rolls":
                             _NAMES["rolls"][parts[0]] = {c.strip() for c in parts[1].split(",") if c.strip()}
                 _NAMES["base"].sort(key=lambda kv: -len(kv[0]))     # longest folder first
@@ -540,10 +541,16 @@ def read_maxroll(text):
     seen_u = {}
 
     def note_unique(it, where):
-        if (it.get("rarity") == "unique" and it.get("name") and it["name"] not in seen_u and len(seen_u) < 12):
+        if it.get("rarity") != "unique":
+            return
+        name = it.get("name")
+        if not name:                             # the planner often gives only the base: name it if one unique has it
+            fits = names()["unique_on"].get(base_name(it.get("base")).lower(), [])
+            name = fits[0] if len(fits) == 1 else ""
+        if name and name not in seen_u and len(seen_u) < 12:
             base = base_name(it.get("base")) or item_class(it.get("base")) or \
                 ("Jewel" if "/Jewels/" in (it.get("base") or "") else "")
-            seen_u[it["name"]] = (it["name"], base, where)
+            seen_u[name] = (name, base, where)
 
     for p in profiles:
         pname = " ".join((p.get("name") or "").split()) or "Build"

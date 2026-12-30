@@ -17,7 +17,7 @@ def problem(fn, *a):
         return str(e)
 
 data = C.load_data(T.DATA)
-JSON = open(T.fixture("maxroll_planner.json"), encoding="utf-8").read()
+JSON = T.planner_with_steps(open(T.fixture("maxroll_planner.json"), encoding="utf-8").read())
 
 # ---- names from the table
 check("gem names from the table", [P.gem_name("Metadata/Items/Gems/SupportGemConcentratedEffect"),
@@ -48,7 +48,7 @@ check("rotations from the planner", info["sets"][0]["rotation"], [
     "Clear: Poisonburst Arrow x5 (Poisonburst until 100% plaguebearer) > Plague Bearer (Use active at 100%)",
     "Single target: Gas Arrow > Toxic Growth > Plague Bearer"])
 check("uniques worn, and in jewel sockets", sorted(u[0] for u in info["uniques"]),
-      ["Ngamahu's Chosen", "Plaguefinger", "Prism of Belief", "Splinterheart"])
+      ["Nascent Hope", "Ngamahu's Chosen", "Plaguefinger", "Prism of Belief", "Splinterheart"])
 check("unique's slot and base", [u for u in info["uniques"] if u[0] == "Splinterheart"], [("Splinterheart", "Recurve Bow", "weapon")])
 check("weapon types", (info["weapons"], info["offhands"], info["weapon2"]), (["Bows"], ["Quivers"], ["Daggers"]))
 check("armour type from the last variant's gear", info["armour"], ["es", "ev", "ev_es"])
@@ -106,10 +106,23 @@ pages["https://planners.maxroll.gg/profiles/poe2/w675g80h"] = '{"id":"w675g80h",
 check("an empty planner is explained", "no build" in (problem(P.read_link, link, get) or ""), True)
 # a Maxroll PoB link that answers with JSON around the code
 import base64, zlib
-XML = open(T.fixture("pob_chronomancer.xml"), encoding="utf-8").read()
+XML = open(os.path.join(T.SAMPLES, "pob_made_up.xml"), encoding="utf-8").read()
 CODE = base64.b64encode(zlib.compress(XML.encode())).decode().replace("+", "-").replace("/", "_")
 pages["https://maxroll.gg/poe2/api/pob/ab12"] = '{"id":"ab12","data":{"pob":"%s"},"title":"x"}' % CODE
 check("PoB code wrapped in JSON", P.read_link(P.find_link("https://maxroll.gg/poe2/pob/ab12"), get)["ascendancy"], "Chronomancer")
 pages["https://maxroll.gg/poe2/api/pob/ab12"] = CODE
 check("PoB code as plain text", P.read_link(P.find_link("https://maxroll.gg/poe2/pob/ab12"), get)["class"], "Sorceress")
+
+# ---- the planner exactly as Maxroll sends it (downloaded 29 December 2026)
+real = P.read_maxroll(open(T.fixture("maxroll_planner.json"), encoding="utf-8").read())
+check("real planner: stages and starts", [(s["title"], P.first_when(real, i)) for i, s in enumerate(real["sets"])],
+      [("Campaign", "start"), ("Mapping", "endgame"), ("Min Max", "level 90")])
+check("real planner: every campaign skill", [s["name"] for s in real["sets"][0]["skills"]],
+      ["Into the Breach", "Toxic Growth", "Vine Arrow", "Poisonburst Arrow", "Wind Dancer", "Plague Bearer",
+       "Herald of Plague", "Blasphemy", "Despair", "Gas Arrow", "Shroud"])
+check("real planner: uniques it gives no name for are named from their base",
+      [u in real["uniques"] for u in (("Plaguefinger", "Gauze Wraps", "gloves"), ("Nascent Hope", "Thawing Charm", "charm1"))],
+      [True, True])
+check("real planner: no guess when several uniques share the base (Iron Ring)",
+      [u for u in real["uniques"] if u[1] in ("Iron Ring", "Utility Belt")], [])
 print("\nFAILURES:", fails)

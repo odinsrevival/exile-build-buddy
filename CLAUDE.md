@@ -42,9 +42,9 @@ runs P4wny's PoE2 Companion alongside it, and isn't a programmer: explain things
 ## Working on it
 
 - Run `python tests/run_all.py` before every push. New behaviour gets checks in a test file.
-- `tests/fixtures/` is not in the repository (guides' own build exports). If it's missing and the project's files have
-  "Exile Build Buddy test files.zip", unzip that into `tests/fixtures/`. Without it, tests that need a fixture stop at that
-  point and say so; the rest still run.
+- `tests/fixtures/` is not in the repository (guides' own build exports). If it's missing, unzip "Exile Build Buddy test
+  files.zip" from the project's files into it. Without it, tests that need a fixture stop at that point and say so; the
+  rest still run. GitHub never has it, so only a run here covers everything. `tests/samples/` is made up, so it's committed.
 - Line endings: `.txt` and `.bat` files are CRLF (people open them in Notepad); `.py` and `.pyw` are LF.
 - Text the user sees: plain words, short sentences, no programmer terms.
 - After a game patch changes gems or items: `python tools/make_tables.py <PathOfBuilding-PoE2 checkout>`, then run the tests.
@@ -66,7 +66,8 @@ To release:
 1. Add a `## vX.Y.Z` section at the top of `CHANGELOG.md`: a few short, user-facing lines. The buddy shows the first 12 lines
    when it offers the update.
 2. Set `VERSION` in `python/buddy_version.py`.
-3. Run the tests, commit, and push to `main`.
+3. Run `python tests/run_all.py --full` (it fails if any part was skipped because fixtures are missing), commit, and push
+   to `main`.
 
 The workflow (`.github/workflows/release.yml`) tests, builds `Exile-Build-Buddy.exe` on Windows, and, if that version has no
 release yet, publishes release `vX.Y.Z` with the .exe and its `.sha256`. Changes pushed without a new version publish nothing,

@@ -1,5 +1,10 @@
 # Changes
 
+## v1.1.1
+
+- Adding a Maxroll build now finds more of its uniques. Maxroll often leaves out a unique's name, and the buddy skipped those, so they were missing from Build info and the filter rules.
+- Added a Maxroll build already? Use "Check for updates" on it to pick them up.
+
 ## v1.1.0
 
 - Changing character: click "switch" beside the character's name on the main window and pick yours. Its build, route and gear load right away.

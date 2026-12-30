@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Made up for the tests, not anyone's build: a small Path of Building file with the odd cases real ones have
+     (loadout ids in titles, disabled gems, the same skill twice, skills that come from items, ranges on mods). -->
+<PathOfBuilding2>
+	<Build level="92" className="Sorceress" ascendClassName="Chronomancer" mainSocketGroup="1" targetVersion="0_1" viewMode="TREE"/>
+	<Items activeItemSet="2">
+		<Item id="1">
+			Rarity: RARE
+Made Up Twig
+Withered Wand
+Item Level: 20
+LevelReq: 10
+Implicits: 0
+{tags:caster}{range:0.5}(40-60)% increased Spell Damage
+{tags:caster}12% increased Cast Speed
+		</Item>
+		<Item id="2">
+			Rarity: MAGIC
+Wrapped Sandals of Testing
+Energy Shield: 30
+Item Level: 25
+Implicits: 0
+20% increased Movement Speed
+		</Item>
+		<Item id="3">
+			Rarity: RARE
+Made Up Orb
+Twig Focus
+Energy Shield: 25
+Item Level: 30
+Implicits: 0
++30 to maximum Energy Shield
+		</Item>
+		<Item id="4">
+			Rarity: MAGIC
+Chiming Staff of the Sample
+Item Level: 80
+Quality: 20
+LevelReq: 60
+Implicits: 0
+{tags:caster,gem}{range:0.5}+(2-4) to Level of all Spell Skills
+		</Item>
+		<Item id="5">
+			Rarity: UNIQUE
+Blueflame Bracers
+Goldcast Cuffs
+Energy Shield: 43
+LevelReq: 33
+Implicits: 0
+100% of Fire Damage Converted to Cold Damage
+		</Item>
+		<Item id="6">
+			Rarity: UNIQUE
+Dream Fragments
+Sapphire Ring
+LevelReq: 40
+Implicits: 1
+{implicit}+25% to Cold Resistance
+		</Item>
+		<Item id="7">
+			Rarity: RARE
+Made Up Robe
+Flowing Raiment
+Energy Shield: 412
+Item Level: 82
+LevelReq: 70
+Implicits: 0
+{tags:defences}{range:0.5}+(60-80) to maximum Energy Shield
+{tags:defences}91% increased Energy Shield
+{tags:life}+84 to maximum Life
+{tags:fire}+29% to Fire Resistance
+{tags:cold}+31% to Cold Resistance
+		</Item>
+		<ItemSet id="1" title="Leveling {1}">
+			<Slot name="Weapon 1" itemId="1"/>
+			<Slot name="Weapon 2" itemId="3"/>
+			<Slot name="Boots" itemId="2"/>
+			<Slot name="Gloves" itemId="0"/>
+		</ItemSet>
+		<ItemSet id="2" title="Endgame {2}">
+			<Slot name="Weapon 1" itemId="4"/>
+			<Slot name="Weapon 2" itemId="0"/>
+			<Slot name="Body Armour" itemId="7"/>
+			<Slot name="Boots" itemId="2"/>
+			<Slot name="Gloves" itemId="5"/>
+			<Slot name="Ring 1" itemId="6"/>
+		</ItemSet>
+	</Items>
+	<Skills activeSkillSet="3">
+		<SkillSet id="1" title="Leveling {1}">
+			<Skill enabled="true" label="">
+				<Gem enabled="true" gemId="Metadata/Items/Gems/SkillGemSpark" skillId="SparkPlayer" nameSpec="Spark"/>
+				<Gem enabled="true" skillId="SupportControlledDestructionPlayer" nameSpec="Controlled Destruction"/>
+			</Skill>
+			<Skill enabled="false">
+				<Gem enabled="true" gemId="Metadata/Items/Gems/SkillGemFireball" skillId="FireballPlayer" nameSpec="Fireball"/>
+			</Skill>
+			<Skill enabled="true" label="dagger">
+				<Gem enabled="true" gemId="Metadata/Items/Gems/SkillGemShroud" skillId="ShroudPlayer" nameSpec="Shroud"/>
+			</Skill>
+		</SkillSet>
+		<SkillSet id="2" title="Act 3">
+			<Skill enabled="true">
+				<Gem enabled="true" gemId="Metadata/Items/Gems/SkillGemIceNova" skillId="IceNovaPlayer" nameSpec="Ice Nova"/>
+				<Gem enabled="true" gemId="Metadata/Items/Gems/SupportGemIceBite" skillId="SupportIceBitePlayer" nameSpec="Ice Bite I"/>
+				<Gem enabled="false" gemId="Metadata/Items/Gems/SupportGemGlaciation" skillId="SupportFreezePlayer" nameSpec="Freeze"/>
+			</Skill>
+			<Skill enabled="true">
+				<Gem enabled="true" gemId="Metadata/Items/Gem/SkillGemSnap" skillId="SnapPlayer" nameSpec="Snap"/>
+			</Skill>
+		</SkillSet>
+		<SkillSet id="3" title="^xFF9900Endgame {2}">
+			<Skill enabled="true">
+				<Gem enabled="true" gemId="Metadata/Items/Gems/SkillGemIceNova" skillId="IceNovaPlayer" nameSpec="Ice Nova"/>
+				<Gem enabled="true" gemId="Metadata/Items/Gems/SupportGemMagnifiedEffect" skillId="SupportMagnifiedAreaPlayer" nameSpec="Magnified Area I"/>
+				<Gem enabled="true" gemId="Metadata/Items/Gems/SupportGemConcentratedEffect" skillId="SupportConcentratedAreaPlayer" nameSpec="Concentrated Area"/>
+			</Skill>
+			<Skill enabled="true">
+				<Gem enabled="true" gemId="Metadata/Items/Gems/SkillGemSupportingFire" skillId="SupportingFirePlayer" nameSpec="Supporting Fire"/>
+			</Skill>
+			<Skill enabled="true">
+				<Gem enabled="true" gemId="Metadata/Items/Gems/SkillGemIceNova" skillId="IceNovaPlayer" nameSpec="Ice Nova"/>
+				<Gem enabled="true" gemId="Metadata/Items/Gems/SupportGemIceBite" skillId="SupportIceBitePlayer" nameSpec="Ice Bite I"/>
+			</Skill>
+			<Skill enabled="true" source="Item:4:Chiming Staff">
+				<Gem enabled="true" skillId="SigilOfPowerPlayer" nameSpec="Sigil of Power"/>
+			</Skill>
+			<Skill enabled="true" removed="true">
+				<Gem enabled="true" gemId="Metadata/Items/Gems/SkillGemComet" skillId="CometPlayer" nameSpec="Comet"/>
+			</Skill>
+			<Skill enabled="true">
+				<Gem enabled="true" gemId="Metadata/Items/Gems/SkillGemFrostBomb" skillId="FrostBombPlayer" nameSpec="Frost Bomb"/>
+			</Skill>
+		</SkillSet>
+	</Skills>
+</PathOfBuilding2>

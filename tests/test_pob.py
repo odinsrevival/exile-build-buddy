@@ -19,7 +19,7 @@ def raises(fn, *a):
     return None
 
 data = C.load_data(T.DATA)
-XML = open(T.fixture("pob_chronomancer.xml"), encoding="utf-8").read()
+XML = open(os.path.join(T.SAMPLES, "pob_made_up.xml"), encoding="utf-8").read()
 # a code made the way PoB makes one: Deflate (zlib), base64, then + -> - and / -> _
 CODE = base64.b64encode(zlib.compress(XML.encode("utf-8"))).decode().replace("+", "-").replace("/", "_")
 
@@ -141,4 +141,13 @@ check("guides' builds still reject a wrong weapon", C.slot_for(bow, data.builds[
 res = C.evaluate(C.parse_item("Item Class: Body Armours\nRarity: Rare\nA\nVile Robe\n--------\nEnergy Shield: 300\n--------\nItem Level: 80\n--------\n+80 to maximum Energy Shield\n+40% to Cold Resistance\n"),
                  d4, b3, 5, 80, {})
 check("item check works with an imported build", res["verdict"] != "" or res["lines"] != [], True)
+
+# ---- a real code from Path of Building 2 (an Ice Nova Chronomancer with one endgame set)
+real = P.read(P.decode(open(T.fixture("pob_icenova_code.txt"), encoding="utf-8").read()))
+check("real code: who it's for", (P.default_name(real), real["class"], real["level"]), ("Chronomancer Ice Nova (PoB)", "Sorceress", 95))
+check("real code: its set", [(s["title"], len(s["skills"])) for s in real["sets"]], [("Endgame 1.0", 12)])
+check("real code: weapon set 2 skills", [s["name"] for s in real["sets"][0]["skills"] if s["tag"] == "weapon set 2"],
+      ["Freezing Mark", "Frost Bomb", "Orb of Storms"])
+check("real code: uniques", real["uniques"], [("Blueflame Bracers", "Goldcast Cuffs", "gloves"), ("Wanderlust", "Wrapped Sandals", "boots")])
+check("real code: weapons and armour", (real["weapons"], real["weapon2"], real["armour"]), (["Staves"], ["Daggers"], ["ar_es", "es"]))
 print("\nFAILURES:", fails)

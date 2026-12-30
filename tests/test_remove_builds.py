@@ -72,7 +72,7 @@ check("all back", (app2.data.build_order, app2.settings["removed_builds"], app2.
 check("no Removed section when none are removed", labels("bring back"), [])
 
 # an added build: x deletes it for good (from my_builds.txt)
-info = P.read(open(T.fixture("pob_chronomancer.xml"), encoding="utf-8").read())
+info = P.read(open(os.path.join(T.SAMPLES, "pob_made_up.xml"), encoding="utf-8").read())
 b = P.make_build(app2.data, info, "Mine", [P.first_when(info, i) for i in range(len(info["sets"]))])
 P.save(eb.MY_BUILDS, b)
 app2.data.builds[b["id"]] = dict(b, imported=True)

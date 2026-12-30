@@ -162,7 +162,7 @@ app.handle_text("Item Class: Rings\nRarity: Rare\nStorm Loop\nRuby Ring\n-------
 check("plain copy of a ring: tip at the end", app.tip_text.chunks[-1][0].startswith("Tip: copy it with Ctrl+Alt+C"), True)
 
 # ============================================================ updates for added builds
-J = open(T.fixture("maxroll_planner.json"), encoding="utf-8").read()
+J = T.planner_with_steps(open(T.fixture("maxroll_planner.json"), encoding="utf-8").read())
 def edited(fn):
     d = json.loads(J); inner = json.loads(d["data"]); fn(inner); d["data"] = json.dumps(inner); return json.dumps(d)
 def change(inner):
@@ -190,9 +190,12 @@ for d in diff:
 check("new and gone parts", ("New part: Mapping: Level 88 (1 skill)" in diff, "Gone: Mapping: Level 85" in diff), (True, True))
 check("skills and supports", "Campaign: +Archon of Chayula; Toxic Growth supports: \u2212Long Fuse I" in diff, True)
 check("uniques", any(d.startswith("Uniques: +Hand of Wisdom and Action") and "\u2212Plaguefinger" in d for d in diff), True)
-rot = edited(lambda inner: inner["profiles"][0]["widgetNotes"]["skills"]["root"]["children"].pop())
+def one_rotation_less(inner):
+    notes = inner["profiles"][0]["widgetNotes"]["skills"]["root"]["children"]
+    notes.remove([c for c in notes if c.get("type") == "rotation-container"][-1])
+rot = edited(one_rotation_less)
 check("a rotation change", P.changes(data, b, P.update_build(data, b, P.read_maxroll(rot), whens)), ["Campaign: rotation changed"])
-gear = edited(lambda inner: inner["items"].__setitem__("23", dict(inner["items"]["23"], base="Metadata/Items/Weapons/TwoHandWeapons/Crossbows/FourCrossbow3")))
+gear = edited(lambda inner: inner["items"].__setitem__("84", dict(inner["items"]["84"], base="Metadata/Items/Weapons/TwoHandWeapons/Crossbows/FourCrossbow3")))
 check("weapon types", P.changes(data, b, P.update_build(data, b, P.read_maxroll(gear), whens)), ["Weapons: Bows, Crossbows"])
 # the file: the build is rewritten where it was, the others are kept
 mine = os.path.join(work, "my_builds.txt")
@@ -267,7 +270,7 @@ fetched.clear()
 app.open_pob_import(update=codeb["id"])
 ui = app.pob_win.pob
 check("no link: asks for a new code, reads nothing", (ui["box"].get("1.0", "end").strip(), fetched), ("", []))
-check("...and says why", any("no link to check" in (w.kw.get("text") or "") for w in alive(tk.Label)), True)
+check("...and says why", any("no link to check" in " ".join(" ".join(w.texts()).split()) for w in alive(tk.Canvas)), True)
 app.pob_win.kw["protocol_WM_DELETE_WINDOW"]()
 check("adding still works the old way", app.open_pob_import().kw.get("title"),
       "Exile Build Buddy - Add a build")

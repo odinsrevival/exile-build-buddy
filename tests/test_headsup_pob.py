@@ -94,7 +94,7 @@ check("the warning is gone a zone later", any(k == "missed" for k, t in (hu() or
 check("no errors so far", app.error_shown, False)
 
 # ---------------------------------------------------------------- Path of Building
-XML = open(T.fixture("pob_chronomancer.xml"), encoding="utf-8").read()
+XML = open(os.path.join(T.SAMPLES, "pob_made_up.xml"), encoding="utf-8").read()
 CODE = base64.b64encode(zlib.compress(XML.encode())).decode().replace("+", "-").replace("/", "_")
 app.open_build_list()
 add_link = [w for w in alive(tk.Label) if w.kw.get("text", "").startswith("+  Add a build from Path of Building")]
@@ -192,7 +192,7 @@ check("...which is still listed", app.settings["build"] in app.data.build_order,
 check("gone from the file", "[build %s]" % bid2 in open(eb.MY_BUILDS, encoding="utf-8").read(), False)
 check("the other added build stays", bid in app.data.builds, True)
 # a Maxroll guide link: the page's planner is found, then the planner's data is read
-MAXJSON = open(T.fixture("maxroll_planner.json"), encoding="utf-8").read()
+MAXJSON = T.planner_with_steps(open(T.fixture("maxroll_planner.json"), encoding="utf-8").read())
 GUIDE = "https://maxroll.gg/poe2/build-guides/poisonburst-arrow-acolyte-of-chayula-build-guide"
 fetched.clear()
 P.fetch = lambda url, timeout=20: fetched.append(url) or (

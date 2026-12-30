@@ -83,7 +83,7 @@ check("base names", (P.base_name("Metadata/Items/Weapons/TwoHandWeapons/Bows/Fou
 
 # ---------------------------------------------------------------- regexes for real builds
 data = C.load_data(os.path.join(SRC, "exile_buddy_data.txt"))
-info = P.read_maxroll(open(T.fixture("maxroll_planner.json"), encoding="utf-8").read())
+info = P.read_maxroll(T.planner_with_steps(open(T.fixture("maxroll_planner.json"), encoding="utf-8").read()))
 mb = P.make_build(data, info, "Goratha's Poison (Maxroll)", [P.first_when(info, i) for i in range(len(info["sets"]))],
                   "https://maxroll.gg/poe2/planner/w675g80h")
 check("Maxroll uniques keep their base", mb["uniques"][0], ("Splinterheart", "Recurve Bow", "weapon"))
@@ -162,7 +162,7 @@ for b in allb:
     probs, n = lint(txt)
     check("%s rules: %d blocks, all valid" % (b["name"], n), probs, [])
 t = R.filter_rules(data, mb, datetime.date(2026, 12, 28))
-check("uniques by base type", 'BaseType == "Recurve Bow" "Firm Bracers" "Penetrating Quiver" "Diamond"' in t, True)
+check("uniques by base type", 'BaseType == "Recurve Bow" "Gauze Wraps" "Ruby Charm" "Thawing Charm" "Diamond"' in t, True)
 check("weapons section with crafting bases", ('Class == "Bows"' in t, "Endgame crafting bases" in t), (True, True))
 check("off-hand and second weapon", 'Class == "Quivers" "Daggers"' in t, True)
 check("armour types: one block set each", t.count('Rarity Rare\n\tClass == "Body Armours" "Helmets" "Gloves" "Boots"\n\tBaseArmour > 0'), 0)

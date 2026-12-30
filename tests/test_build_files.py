@@ -209,8 +209,8 @@ check("at level 20 in Act 1 it's the Act 1 stage", app.build()["stages"][C.curre
 win = app.open_pob_import(update=bid)
 ui = win.pob
 check("update window: nothing read yet, box empty", (fetched, ui["box"].get("1.0", "end").strip()), ([], ""))
-check("...says to download the file again", any("Download Build File again" in (w.kw.get("text") or "")
-                                                 for w in alive(tk.Label)), True)
+check("...says to download the file again", any("Download Build File again" in " ".join(" ".join(w.texts()).split())
+                                                 for w in alive(tk.Canvas)), True)
 check("...and offers the guide", any(w.kw.get("text") == "Open the guide" for w in alive(tk.Label)), True)
 ui["from_files"]()
 check("same file: up to date", (ui["changes"], ui["status"].kw["text"]),
